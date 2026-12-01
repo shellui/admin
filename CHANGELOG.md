@@ -21,6 +21,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.11.3] - 2026-12-01
+
+Requires Shellui 0.8.7 (`@shellui/sdk`).
+
+### 🔒 Security
+
+- **Settings messages:** Shell settings messages are accepted only from the parent window at the parent origin, and ignored when that origin is unknown. Settings come from a snapshot taken right after `init()`, and later parent refreshes and sign-outs still update it.
+- **Headers:** Responses send `script-src 'self'`, `object-src 'none'`, and `base-uri 'none'`.
+
+### 🏗 Chore
+
+- **Dependencies:** i18next 27 with react-i18next 18, TypeScript 5.9, @types/node 26, react-email 6.11.17, @hookform/resolvers 7.0.9, Tiptap 3.35.0 (pinned to match the copy `@react-email/editor` pulls in, so one `@tiptap/core` ships), Vite 6.4.6 and other minor updates. The email error helpers take i18next's `TFunction`. `returnEmptyString: true` (i18next 27 defaults it to false) keeps the v24 behavior, so the intentionally empty `emailBroadcastDelivery_` label stays empty. A test fails if more than one `@tiptap/core` is resolved.
+- **Shellui:** `@shellui/sdk` 0.8.7, pinned exactly.
+- **Docker:** Node 26.13.1 (current LTS) for the build and dev stages, `.nvmrc` and CI. nginx-unprivileged 1.31.
+
 ## [0.11.2] - 2026-11-25
 
 ### 🐛 Bug Fixes
