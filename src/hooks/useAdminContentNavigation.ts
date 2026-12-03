@@ -8,6 +8,7 @@ import { useShelluiAuthBackendBaseUrl } from '@/hooks/useShelluiAuthBackendBaseU
 import { useShelluiDeveloperMode } from '@/hooks/useShelluiDeveloperMode';
 import { useShelluiIsStaff } from '@/hooks/useShelluiIsStaff';
 import { useShelluiHosting, isHostingAdminEnabled } from '@/hooks/useShelluiHosting';
+import { useShelluiMarketplace } from '@/hooks/useShelluiMarketplace';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
 import { useShelluiAiService } from '@/hooks/useShelluiAiService';
 import { useShelluiEmail } from '@/hooks/useShelluiEmail';
@@ -109,6 +110,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
   const administration = useShelluiAdministration();
   const storage = useShelluiStorage();
   const hosting = useShelluiHosting();
+  const marketplaceUrl = useShelluiMarketplace();
   const aiService = useShelluiAiService();
   const emailSettings = useShelluiEmail();
   const authBackendBaseUrl = useShelluiAuthBackendBaseUrl();
@@ -296,6 +298,40 @@ export function useAdminContentNavigation(): AdminContentFrame {
       }
     }
 
+    if (marketplaceUrl) {
+      const marketplaceHash = buildAdminHashContentUrl(origin, 'marketplace', '', '');
+      items.push({
+        label: 'Marketplace',
+        path: 'marketplace',
+        url: marketplaceHash,
+        embedUrl: marketplaceHash,
+        useHashRouter: true,
+      });
+      if (isDeveloperMode) {
+        const swaggerUrl = `${marketplaceUrl}/api/docs/`;
+        const redocUrl = `${marketplaceUrl}/api/docs/redoc/`;
+        items.push(
+          {
+            label: 'Swagger',
+            path: 'marketplace/swagger',
+            url: swaggerUrl,
+            embedUrl: swaggerUrl,
+            ignoreMessages: true,
+            safeForAuthToken: true,
+            useHashRouter: false,
+          },
+          {
+            label: 'ReDoc',
+            path: 'marketplace/redoc',
+            url: redocUrl,
+            embedUrl: redocUrl,
+            ignoreMessages: true,
+            useHashRouter: false,
+          },
+        );
+      }
+    }
+
     const aiUrl = isAiAdminEnabled(aiService)
       ? aiService?.url?.trim().replace(/\/+$/, '') || null
       : null;
@@ -379,6 +415,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
     hosting?.url,
     isDeveloperMode,
     isStaff,
+    marketplaceUrl,
     storage?.filesUrl,
     storage?.url,
   ]);
