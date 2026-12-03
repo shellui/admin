@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CompanyFieldError, fetchMemberCompanies, patchCompany } from '@/lib/companiesApi';
+import {
+  CompanyFieldError,
+  fetchCompany,
+  fetchMemberCompanies,
+  patchCompany,
+} from '@/lib/companiesApi';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -44,8 +49,31 @@ describe('company desktop_redirect_schemes', () => {
     const rows = await fetchMemberCompanies('tok');
     expect(rows[0]?.desktop_redirect_schemes).toEqual(['shellui-playground']);
     expect(rows[0]?.allow_desktop_dev_scheme).toBe(false);
+    expect(rows[0]?.mcp_enabled).toBe(true);
     expect(rows[1]?.desktop_redirect_schemes).toEqual([]);
     expect(rows[1]?.allow_desktop_dev_scheme).toBe(false);
+    expect(rows[1]?.mcp_enabled).toBe(true);
+  });
+
+  it('reads mcp_enabled from a company retrieve and can patch it off', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        return jsonResponse({ ...company, mcp_enabled: false });
+      }
+      return jsonResponse({ ...company, mcp_enabled: true });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const row = await fetchCompany('tok', 7);
+    expect(row.mcp_enabled).toBe(true);
+    const updated = await patchCompany('tok', 7, { mcp_enabled: false });
+    expect(updated.mcp_enabled).toBe(false);
+    const patchCall = fetchMock.mock.calls.find(
+      (call) => (call[1] as RequestInit | undefined)?.method === 'PATCH',
+    );
+    expect(JSON.parse(String((patchCall?.[1] as RequestInit).body))).toEqual({
+      mcp_enabled: false,
+    });
   });
 
   it('patches the scheme list and surfaces a field error', async () => {

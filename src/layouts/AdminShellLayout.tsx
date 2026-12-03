@@ -56,7 +56,7 @@ import { useShelluiEmail } from '@/hooks/useShelluiEmail';
 import { isEmailAdminEnabled } from '@/lib/emailServiceUrl';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
 import { useShelluiAiService } from '@/hooks/useShelluiAiService';
-import { isAiAdminEnabled } from '@/lib/aiServiceUrl';
+import { isAiAdminEnabled, isAiAdminSectionVisible } from '@/lib/aiServiceUrl';
 import { useAdminContentNavigation } from '@/hooks/useAdminContentNavigation';
 import type { AdminEmbedNavItem } from '@/hooks/useAdminContentNavigation';
 import {
@@ -1138,7 +1138,7 @@ export function AdminShellLayout() {
           };
         }
         if (isStandaloneAiGroupTitle(group.title)) {
-          if (!isAiAdminEnabled(aiSettings)) return null;
+          if (!isAiAdminSectionVisible(aiSettings)) return null;
           return {
             ...group,
             title: t('navAiGroup'),
@@ -1339,14 +1339,8 @@ export function AdminShellLayout() {
       });
     }
 
-    if (aiUrl) {
+    if (isAiAdminSectionVisible(aiSettings)) {
       const aiItems: AdminNavItem[] = [
-        {
-          key: 'navAgents',
-          icon: Bot,
-          label: t('navAgents'),
-          to: '/agents',
-        },
         {
           key: 'navAiStatistics',
           icon: BarChart3,
@@ -1354,30 +1348,38 @@ export function AdminShellLayout() {
           to: '/ai',
         },
       ];
-      if (isDeveloperMode) {
-        aiItems.push(
-          {
-            key: 'navAiSwagger',
-            icon: BookOpen,
-            label: t('navSwagger'),
-            to: '/ai/swagger',
-          },
-          {
-            key: 'navAiRedoc',
-            icon: BookOpen,
-            label: t('navRedoc'),
-            to: '/ai/redoc',
-          },
-        );
-      }
-      if (isStaff && aiDjangoAdminHref) {
-        aiItems.push({
-          key: 'navAiDjangoAdmin',
-          icon: Lock,
-          label: t('navAiDjangoAdmin'),
-          openIn: 'external',
-          href: aiDjangoAdminHref,
+      if (aiUrl) {
+        aiItems.unshift({
+          key: 'navAgents',
+          icon: Bot,
+          label: t('navAgents'),
+          to: '/agents',
         });
+        if (isDeveloperMode) {
+          aiItems.push(
+            {
+              key: 'navAiSwagger',
+              icon: BookOpen,
+              label: t('navSwagger'),
+              to: '/ai/swagger',
+            },
+            {
+              key: 'navAiRedoc',
+              icon: BookOpen,
+              label: t('navRedoc'),
+              to: '/ai/redoc',
+            },
+          );
+        }
+        if (isStaff && aiDjangoAdminHref) {
+          aiItems.push({
+            key: 'navAiDjangoAdmin',
+            icon: Lock,
+            label: t('navAiDjangoAdmin'),
+            openIn: 'external',
+            href: aiDjangoAdminHref,
+          });
+        }
       }
       sections.push({
         id: 'admin-ai',

@@ -13,7 +13,7 @@ const hooks = vi.hoisted(() => ({
   email: { url: 'http://localhost:8003/', showInAdmin: true as boolean | undefined },
   storage: { url: null as string | null },
   hosting: { url: null as string | null },
-  ai: { url: null as string | null },
+  ai: { url: null as string | null } as { url: string | null; showInAdmin?: boolean },
   marketplace: null as string | null,
 }));
 
@@ -209,6 +209,15 @@ describe('AI sidebar navigation', () => {
     await i18n.changeLanguage('en');
   });
 
+  it('shows the AI section with Statistics when aiService.url is missing', () => {
+    hooks.isStaff = false;
+    hooks.ai = { url: null };
+    renderShell();
+
+    expect(sectionHrefs(/^AI/)).toEqual(['/ai']);
+    expect(screen.queryByRole('link', { name: /Agents/ })).toBeNull();
+  });
+
   it('labels AI status as Statistics, uses the statistics icon, and places it below Agents', () => {
     hooks.isStaff = false;
     hooks.ai = { url: 'https://ai.example' };
@@ -225,6 +234,16 @@ describe('AI sidebar navigation', () => {
     expect(aiStatistics?.querySelector('svg')?.innerHTML).toBe(
       identityStatistics?.querySelector('svg')?.innerHTML,
     );
+  });
+
+  it('hides the AI section when aiService.showInAdmin is false', () => {
+    hooks.isStaff = false;
+    hooks.ai = { url: 'https://ai.example', showInAdmin: false };
+    renderShell();
+
+    expect(screen.queryByRole('button', { name: /^AI/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Agents' })).toBeNull();
+    expect(document.querySelector('a[href="/ai"]')).toBeNull();
   });
 });
 

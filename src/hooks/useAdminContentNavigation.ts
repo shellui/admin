@@ -12,7 +12,7 @@ import { useShelluiMarketplace } from '@/hooks/useShelluiMarketplace';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
 import { useShelluiAiService } from '@/hooks/useShelluiAiService';
 import { useShelluiEmail } from '@/hooks/useShelluiEmail';
-import { isAiAdminEnabled } from '@/lib/aiServiceUrl';
+import { isAiAdminEnabled, isAiAdminSectionVisible } from '@/lib/aiServiceUrl';
 import { isEmailAdminEnabled } from '@/lib/emailServiceUrl';
 import { contentFrameAuthRulesFromEmbeds, setContentFrameAuthRules } from '@/lib/contentFrameAuth';
 import { resolveAdminAppUrl } from '@/lib/resolveAdminAppUrl';
@@ -335,7 +335,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
     const aiUrl = isAiAdminEnabled(aiService)
       ? aiService?.url?.trim().replace(/\/+$/, '') || null
       : null;
-    if (aiUrl) {
+    if (isAiAdminSectionVisible(aiService)) {
       const statusHash = buildAdminHashContentUrl(origin, 'ai', '', '');
       items.push({
         label: 'Status',
@@ -344,36 +344,38 @@ export function useAdminContentNavigation(): AdminContentFrame {
         embedUrl: statusHash,
         useHashRouter: true,
       });
-      const agentsHash = buildAdminHashContentUrl(origin, 'agents', '', '');
-      items.push({
-        label: 'Agents',
-        path: 'agents',
-        url: agentsHash,
-        embedUrl: agentsHash,
-        useHashRouter: true,
-      });
-      if (isDeveloperMode) {
-        const swaggerUrl = `${aiUrl}/api/docs/`;
-        const redocUrl = `${aiUrl}/api/docs/redoc/`;
-        items.push(
-          {
-            label: 'Swagger',
-            path: 'ai/swagger',
-            url: swaggerUrl,
-            embedUrl: swaggerUrl,
-            ignoreMessages: true,
-            safeForAuthToken: true,
-            useHashRouter: false,
-          },
-          {
-            label: 'ReDoc',
-            path: 'ai/redoc',
-            url: redocUrl,
-            embedUrl: redocUrl,
-            ignoreMessages: true,
-            useHashRouter: false,
-          },
-        );
+      if (aiUrl) {
+        const agentsHash = buildAdminHashContentUrl(origin, 'agents', '', '');
+        items.push({
+          label: 'Agents',
+          path: 'agents',
+          url: agentsHash,
+          embedUrl: agentsHash,
+          useHashRouter: true,
+        });
+        if (isDeveloperMode) {
+          const swaggerUrl = `${aiUrl}/api/docs/`;
+          const redocUrl = `${aiUrl}/api/docs/redoc/`;
+          items.push(
+            {
+              label: 'Swagger',
+              path: 'ai/swagger',
+              url: swaggerUrl,
+              embedUrl: swaggerUrl,
+              ignoreMessages: true,
+              safeForAuthToken: true,
+              useHashRouter: false,
+            },
+            {
+              label: 'ReDoc',
+              path: 'ai/redoc',
+              url: redocUrl,
+              embedUrl: redocUrl,
+              ignoreMessages: true,
+              useHashRouter: false,
+            },
+          );
+        }
       }
     }
 

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isAiAdminEnabled, readSettingsAiService, resolveAiServiceUrl } from '@/lib/aiServiceUrl';
+import {
+  isAiAdminEnabled,
+  isAiAdminSectionVisible,
+  readSettingsAiService,
+  resolveAiServiceUrl,
+} from '@/lib/aiServiceUrl';
 import type { Settings } from '@shellui/sdk';
 
 describe('resolveAiServiceUrl', () => {
@@ -31,5 +36,15 @@ describe('isAiAdminEnabled', () => {
   it('respects showInAdmin false', () => {
     expect(isAiAdminEnabled({ url: 'https://ai.example.com', showInAdmin: false })).toBe(false);
     expect(isAiAdminEnabled({ url: 'https://ai.example.com' })).toBe(true);
+  });
+});
+
+describe('isAiAdminSectionVisible', () => {
+  it('is true when the URL is missing, and false when showInAdmin is false', () => {
+    expect(isAiAdminSectionVisible(undefined)).toBe(true);
+    expect(isAiAdminSectionVisible({ url: '' })).toBe(true);
+    expect(isAiAdminSectionVisible({ url: 'https://ai.example.com', showInAdmin: false })).toBe(
+      false,
+    );
   });
 });
