@@ -8,10 +8,11 @@ import { useShelluiAuthBackendBaseUrl } from '@/hooks/useShelluiAuthBackendBaseU
 import { useShelluiDeveloperMode } from '@/hooks/useShelluiDeveloperMode';
 import { useShelluiIsStaff } from '@/hooks/useShelluiIsStaff';
 import { useShelluiHosting, isHostingAdminEnabled } from '@/hooks/useShelluiHosting';
+import { useShelluiMarketplace } from '@/hooks/useShelluiMarketplace';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
 import { useShelluiAiService } from '@/hooks/useShelluiAiService';
 import { useShelluiEmail } from '@/hooks/useShelluiEmail';
-import { isAiAdminEnabled } from '@/lib/aiServiceUrl';
+import { isAiAdminEnabled, isAiAdminSectionVisible } from '@/lib/aiServiceUrl';
 import { isEmailAdminEnabled } from '@/lib/emailServiceUrl';
 import { contentFrameAuthRulesFromEmbeds, setContentFrameAuthRules } from '@/lib/contentFrameAuth';
 import { resolveAdminAppUrl } from '@/lib/resolveAdminAppUrl';
@@ -109,6 +110,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
   const administration = useShelluiAdministration();
   const storage = useShelluiStorage();
   const hosting = useShelluiHosting();
+  const marketplaceUrl = useShelluiMarketplace();
   const aiService = useShelluiAiService();
   const emailSettings = useShelluiEmail();
   const authBackendBaseUrl = useShelluiAuthBackendBaseUrl();
@@ -296,33 +298,22 @@ export function useAdminContentNavigation(): AdminContentFrame {
       }
     }
 
-    const aiUrl = isAiAdminEnabled(aiService)
-      ? aiService?.url?.trim().replace(/\/+$/, '') || null
-      : null;
-    if (aiUrl) {
-      const statusHash = buildAdminHashContentUrl(origin, 'ai', '', '');
+    if (marketplaceUrl) {
+      const marketplaceHash = buildAdminHashContentUrl(origin, 'marketplace', '', '');
       items.push({
-        label: 'Status',
-        path: 'ai',
-        url: statusHash,
-        embedUrl: statusHash,
-        useHashRouter: true,
-      });
-      const agentsHash = buildAdminHashContentUrl(origin, 'agents', '', '');
-      items.push({
-        label: 'Agents',
-        path: 'agents',
-        url: agentsHash,
-        embedUrl: agentsHash,
+        label: 'Marketplace',
+        path: 'marketplace',
+        url: marketplaceHash,
+        embedUrl: marketplaceHash,
         useHashRouter: true,
       });
       if (isDeveloperMode) {
-        const swaggerUrl = `${aiUrl}/api/docs/`;
-        const redocUrl = `${aiUrl}/api/docs/redoc/`;
+        const swaggerUrl = `${marketplaceUrl}/api/docs/`;
+        const redocUrl = `${marketplaceUrl}/api/docs/redoc/`;
         items.push(
           {
             label: 'Swagger',
-            path: 'ai/swagger',
+            path: 'marketplace/swagger',
             url: swaggerUrl,
             embedUrl: swaggerUrl,
             ignoreMessages: true,
@@ -331,13 +322,60 @@ export function useAdminContentNavigation(): AdminContentFrame {
           },
           {
             label: 'ReDoc',
-            path: 'ai/redoc',
+            path: 'marketplace/redoc',
             url: redocUrl,
             embedUrl: redocUrl,
             ignoreMessages: true,
             useHashRouter: false,
           },
         );
+      }
+    }
+
+    const aiUrl = isAiAdminEnabled(aiService)
+      ? aiService?.url?.trim().replace(/\/+$/, '') || null
+      : null;
+    if (isAiAdminSectionVisible(aiService)) {
+      const statusHash = buildAdminHashContentUrl(origin, 'ai', '', '');
+      items.push({
+        label: 'Status',
+        path: 'ai',
+        url: statusHash,
+        embedUrl: statusHash,
+        useHashRouter: true,
+      });
+      if (aiUrl) {
+        const agentsHash = buildAdminHashContentUrl(origin, 'agents', '', '');
+        items.push({
+          label: 'Agents',
+          path: 'agents',
+          url: agentsHash,
+          embedUrl: agentsHash,
+          useHashRouter: true,
+        });
+        if (isDeveloperMode) {
+          const swaggerUrl = `${aiUrl}/api/docs/`;
+          const redocUrl = `${aiUrl}/api/docs/redoc/`;
+          items.push(
+            {
+              label: 'Swagger',
+              path: 'ai/swagger',
+              url: swaggerUrl,
+              embedUrl: swaggerUrl,
+              ignoreMessages: true,
+              safeForAuthToken: true,
+              useHashRouter: false,
+            },
+            {
+              label: 'ReDoc',
+              path: 'ai/redoc',
+              url: redocUrl,
+              embedUrl: redocUrl,
+              ignoreMessages: true,
+              useHashRouter: false,
+            },
+          );
+        }
       }
     }
 
@@ -379,6 +417,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
     hosting?.url,
     isDeveloperMode,
     isStaff,
+    marketplaceUrl,
     storage?.filesUrl,
     storage?.url,
   ]);

@@ -34,6 +34,7 @@ import { useShelluiAiService } from '@/hooks/useShelluiAiService';
 import { useShelluiAccessToken } from '@/hooks/useShelluiAccessToken';
 import { getCompanyIdFromJwt } from '@/lib/jwtCompany';
 import { cn } from '@/lib/utils';
+import { CompanyMcpEnabledSection } from '@/components/CompanyMcpEnabledSection';
 
 function formatInt(n: number): string {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(Math.round(n));
@@ -127,9 +128,10 @@ export function AiStatusPage() {
           title={t('aiStatusTitle')}
           service={t('navAiGroup')}
         />
+        <CompanyMcpEnabledSection accessToken={accessToken} />
         <Alert>
           <AlertTitle>{t('aiMissingTitle')}</AlertTitle>
-          <AlertDescription>{t('agentsConnectMissingUrl')}</AlertDescription>
+          <AlertDescription>{t('aiStatusUrlMissing')}</AlertDescription>
         </Alert>
       </div>
     );
@@ -175,6 +177,8 @@ export function AiStatusPage() {
           </>
         }
       />
+
+      <CompanyMcpEnabledSection accessToken={accessToken} />
 
       {error ? (
         <Alert variant={mcpReachability === 'unavailable' ? 'default' : 'destructive'}>

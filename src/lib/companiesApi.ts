@@ -14,6 +14,8 @@ export type CompanyDto = {
   desktop_redirect_schemes: string[];
   /** When true, each listed scheme also accepts its `-dev` variant. */
   allow_desktop_dev_scheme: boolean;
+  /** When false, MCP connections are refused and the shell hides AI UI. Default on. */
+  mcp_enabled: boolean;
 };
 
 export class CompanyFieldError extends Error {
@@ -81,11 +83,13 @@ function parseCompany(raw: unknown): CompanyDto {
   const source = raw as {
     desktop_redirect_schemes?: unknown;
     allow_desktop_dev_scheme?: unknown;
+    mcp_enabled?: unknown;
   } | null;
   return {
     ...row,
     desktop_redirect_schemes: readSchemes(source?.desktop_redirect_schemes),
     allow_desktop_dev_scheme: readBool(source?.allow_desktop_dev_scheme),
+    mcp_enabled: source?.mcp_enabled !== false,
   };
 }
 
@@ -116,6 +120,15 @@ export async function fetchMemberCompanies(accessToken: string): Promise<Company
   return body.map(parseCompany);
 }
 
+export async function fetchCompany(accessToken: string, companyId: number): Promise<CompanyDto> {
+  const res = await companiesAuthFetch(`/api/v1/companies/${companyId}/`, accessToken);
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(parseErrorMessage(body) ?? `HTTP ${res.status}`);
+  }
+  return parseCompany(body);
+}
+
 export async function patchCompany(
   accessToken: string,
   companyId: number,
@@ -125,6 +138,7 @@ export async function patchCompany(
     allowed_email_domains?: string[];
     desktop_redirect_schemes?: string[];
     allow_desktop_dev_scheme?: boolean;
+    mcp_enabled?: boolean;
   },
 ): Promise<CompanyDto> {
   const res = await companiesAuthFetch(`/api/v1/companies/${companyId}/`, accessToken, {

@@ -41,6 +41,7 @@ import {
   PanelLeftClose,
   ScrollText,
   Server,
+  Store,
   Tags,
   Users,
 } from 'lucide-react';
@@ -50,11 +51,12 @@ import { useShelluiAuthBackendBaseUrl } from '@/hooks/useShelluiAuthBackendBaseU
 import { useShelluiDeveloperMode } from '@/hooks/useShelluiDeveloperMode';
 import { useShelluiIsStaff } from '@/hooks/useShelluiIsStaff';
 import { useShelluiHosting, isHostingAdminEnabled } from '@/hooks/useShelluiHosting';
+import { useShelluiMarketplace } from '@/hooks/useShelluiMarketplace';
 import { useShelluiEmail } from '@/hooks/useShelluiEmail';
 import { isEmailAdminEnabled } from '@/lib/emailServiceUrl';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
 import { useShelluiAiService } from '@/hooks/useShelluiAiService';
-import { isAiAdminEnabled } from '@/lib/aiServiceUrl';
+import { isAiAdminEnabled, isAiAdminSectionVisible } from '@/lib/aiServiceUrl';
 import { useAdminContentNavigation } from '@/hooks/useAdminContentNavigation';
 import type { AdminEmbedNavItem } from '@/hooks/useAdminContentNavigation';
 import {
@@ -158,6 +160,9 @@ const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
   'hosting/statistics': BarChart3,
   'hosting/swagger': BookOpen,
   'hosting/redoc': BookOpen,
+  marketplace: Store,
+  'marketplace/swagger': BookOpen,
+  'marketplace/redoc': BookOpen,
 };
 
 function resolveLocalized(label: AdminLocalizedString, language: string): string {
@@ -1017,6 +1022,8 @@ function AdminContentMain() {
     location.pathname === '/storage/redoc' ||
     location.pathname === '/hosting/swagger' ||
     location.pathname === '/hosting/redoc' ||
+    location.pathname === '/marketplace/swagger' ||
+    location.pathname === '/marketplace/redoc' ||
     location.pathname === '/ai/swagger' ||
     location.pathname === '/ai/redoc' ||
     location.pathname === '/email/swagger' ||
@@ -1055,6 +1062,7 @@ export function AdminShellLayout() {
   const administration = useShelluiAdministration();
   const storage = useShelluiStorage();
   const hosting = useShelluiHosting();
+  const marketplaceUrl = useShelluiMarketplace();
   const emailSettings = useShelluiEmail();
   const aiSettings = useShelluiAiService();
   const authBackendBaseUrl = useShelluiAuthBackendBaseUrl();
@@ -1130,7 +1138,7 @@ export function AdminShellLayout() {
           };
         }
         if (isStandaloneAiGroupTitle(group.title)) {
-          if (!isAiAdminEnabled(aiSettings)) return null;
+          if (!isAiAdminSectionVisible(aiSettings)) return null;
           return {
             ...group,
             title: t('navAiGroup'),
@@ -1238,6 +1246,39 @@ export function AdminShellLayout() {
       });
     }
 
+    if (marketplaceUrl) {
+      const marketplaceItems: AdminNavItem[] = [
+        {
+          key: 'navMarketplace',
+          icon: Store,
+          label: t('navMarketplaceOverview'),
+          to: '/marketplace',
+        },
+      ];
+      if (isDeveloperMode) {
+        marketplaceItems.push(
+          {
+            key: 'navMarketplaceSwagger',
+            icon: BookOpen,
+            label: t('navSwagger'),
+            to: '/marketplace/swagger',
+          },
+          {
+            key: 'navMarketplaceRedoc',
+            icon: BookOpen,
+            label: t('navRedoc'),
+            to: '/marketplace/redoc',
+          },
+        );
+      }
+      sections.push({
+        id: 'admin-marketplace',
+        title: t('navMarketplaceGroup'),
+        subtitle: isDeveloperMode ? marketplaceUrl : null,
+        items: marketplaceItems,
+      });
+    }
+
     if (hostingUrl) {
       const hostingItems: AdminNavItem[] = [
         {
@@ -1298,14 +1339,8 @@ export function AdminShellLayout() {
       });
     }
 
-    if (aiUrl) {
+    if (isAiAdminSectionVisible(aiSettings)) {
       const aiItems: AdminNavItem[] = [
-        {
-          key: 'navAgents',
-          icon: Bot,
-          label: t('navAgents'),
-          to: '/agents',
-        },
         {
           key: 'navAiStatistics',
           icon: BarChart3,
@@ -1313,30 +1348,38 @@ export function AdminShellLayout() {
           to: '/ai',
         },
       ];
-      if (isDeveloperMode) {
-        aiItems.push(
-          {
-            key: 'navAiSwagger',
-            icon: BookOpen,
-            label: t('navSwagger'),
-            to: '/ai/swagger',
-          },
-          {
-            key: 'navAiRedoc',
-            icon: BookOpen,
-            label: t('navRedoc'),
-            to: '/ai/redoc',
-          },
-        );
-      }
-      if (isStaff && aiDjangoAdminHref) {
-        aiItems.push({
-          key: 'navAiDjangoAdmin',
-          icon: Lock,
-          label: t('navAiDjangoAdmin'),
-          openIn: 'external',
-          href: aiDjangoAdminHref,
+      if (aiUrl) {
+        aiItems.unshift({
+          key: 'navAgents',
+          icon: Bot,
+          label: t('navAgents'),
+          to: '/agents',
         });
+        if (isDeveloperMode) {
+          aiItems.push(
+            {
+              key: 'navAiSwagger',
+              icon: BookOpen,
+              label: t('navSwagger'),
+              to: '/ai/swagger',
+            },
+            {
+              key: 'navAiRedoc',
+              icon: BookOpen,
+              label: t('navRedoc'),
+              to: '/ai/redoc',
+            },
+          );
+        }
+        if (isStaff && aiDjangoAdminHref) {
+          aiItems.push({
+            key: 'navAiDjangoAdmin',
+            icon: Lock,
+            label: t('navAiDjangoAdmin'),
+            openIn: 'external',
+            href: aiDjangoAdminHref,
+          });
+        }
       }
       sections.push({
         id: 'admin-ai',
@@ -1363,6 +1406,7 @@ export function AdminShellLayout() {
     emailSettings,
     isDeveloperMode,
     isStaff,
+    marketplaceUrl,
     storageDjangoAdminHref,
     storageUrl,
     t,
