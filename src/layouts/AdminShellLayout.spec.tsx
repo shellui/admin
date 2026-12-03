@@ -13,7 +13,7 @@ const hooks = vi.hoisted(() => ({
   email: { url: 'http://localhost:8003/', showInAdmin: true as boolean | undefined },
   storage: { url: null as string | null },
   hosting: { url: null as string | null },
-  ai: { url: null as string | null },
+  ai: { url: null as string | null, showInAdmin: undefined as boolean | undefined },
 }));
 
 vi.mock('@/hooks/useShelluiIsStaff', () => ({
@@ -229,5 +229,15 @@ describe('AI sidebar navigation', () => {
     expect(aiStatistics?.querySelector('svg')?.innerHTML).toBe(
       identityStatistics?.querySelector('svg')?.innerHTML,
     );
+  });
+
+  it('hides the AI section when aiService.showInAdmin is false', () => {
+    hooks.isStaff = false;
+    hooks.ai = { url: 'https://ai.example', showInAdmin: false };
+    renderShell();
+
+    expect(screen.queryByRole('button', { name: /^AI/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Agents' })).toBeNull();
+    expect(document.querySelector('a[href="/ai"]')).toBeNull();
   });
 });

@@ -131,11 +131,18 @@ const resources = {
       aiMissingTitle: 'ai-service URL not configured',
       aiMcpPolicyTitle: 'MCP',
       aiMcpPolicyDescription:
-        'When this is off, MCP clients cannot connect, and Shellui hides AI UI for this company.',
+        'When this is off, MCP clients cannot connect. Recent Shellui shells also hide AI for this company.',
       aiMcpPolicyToggle: 'MCP enabled',
       aiMcpPolicyLoading: 'Loading MCP policy.',
       aiMcpPolicySaving: 'Saving MCP policy.',
       aiMcpPolicyDisabledNote: 'MCP is disabled for this company.',
+      aiMcpPolicyMembersHint: 'Only owners and staff can change this.',
+      aiMcpPolicySaveRejected: 'The server did not save this change.',
+      aiMcpPolicyConfirmOffTitle: 'Turn MCP off?',
+      aiMcpPolicyConfirmOffDescription:
+        'All agents in this company will disconnect within about 15 seconds.',
+      aiMcpPolicyConfirmOffOk: 'Turn off',
+      aiMcpPolicyConfirmOffCancel: 'Cancel',
       aiStatusUrlMissing: 'Set aiService.url in the shell config to load MCP statistics.',
       aiStatusTitle: 'AI statistics',
       aiStatusDescription:
@@ -2321,11 +2328,19 @@ const resources = {
       aiMissingTitle: 'URL ai-service non configurée',
       aiMcpPolicyTitle: 'MCP',
       aiMcpPolicyDescription:
-        'Lorsque cette option est désactivée, les clients MCP ne peuvent pas se connecter, et Shellui masque l’interface IA pour cette entreprise.',
+        'Lorsque cette option est désactivée, les clients MCP ne peuvent pas se connecter. Les shells Shellui récents masquent aussi l’interface IA pour cette entreprise.',
       aiMcpPolicyToggle: 'MCP activé',
       aiMcpPolicyLoading: 'Chargement de la politique MCP.',
       aiMcpPolicySaving: 'Enregistrement de la politique MCP.',
       aiMcpPolicyDisabledNote: 'MCP est désactivé pour cette entreprise.',
+      aiMcpPolicyMembersHint:
+        'Seuls les propriétaires et le personnel peuvent modifier cette option.',
+      aiMcpPolicySaveRejected: 'Le serveur n’a pas enregistré cette modification.',
+      aiMcpPolicyConfirmOffTitle: 'Désactiver MCP ?',
+      aiMcpPolicyConfirmOffDescription:
+        'Tous les agents de cette entreprise seront déconnectés en une quinzaine de secondes.',
+      aiMcpPolicyConfirmOffOk: 'Désactiver',
+      aiMcpPolicyConfirmOffCancel: 'Annuler',
       aiStatusUrlMissing:
         'Définissez aiService.url dans la configuration du shell pour charger les statistiques MCP.',
       aiStatusTitle: 'Statistiques IA',

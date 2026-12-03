@@ -54,7 +54,7 @@ import { useShelluiEmail } from '@/hooks/useShelluiEmail';
 import { isEmailAdminEnabled } from '@/lib/emailServiceUrl';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
 import { useShelluiAiService } from '@/hooks/useShelluiAiService';
-import { isAiAdminEnabled } from '@/lib/aiServiceUrl';
+import { isAiAdminEnabled, isAiAdminSectionVisible } from '@/lib/aiServiceUrl';
 import { useAdminContentNavigation } from '@/hooks/useAdminContentNavigation';
 import type { AdminEmbedNavItem } from '@/hooks/useAdminContentNavigation';
 import {
@@ -1130,6 +1130,7 @@ export function AdminShellLayout() {
           };
         }
         if (isStandaloneAiGroupTitle(group.title)) {
+          if (!isAiAdminSectionVisible(aiSettings)) return null;
           return {
             ...group,
             title: t('navAiGroup'),
@@ -1297,53 +1298,55 @@ export function AdminShellLayout() {
       });
     }
 
-    const aiItems: AdminNavItem[] = [
-      {
-        key: 'navAiStatistics',
-        icon: BarChart3,
-        label: t('navAiStatistics'),
-        to: '/ai',
-      },
-    ];
-    if (aiUrl) {
-      aiItems.unshift({
-        key: 'navAgents',
-        icon: Bot,
-        label: t('navAgents'),
-        to: '/agents',
-      });
-      if (isDeveloperMode) {
-        aiItems.push(
-          {
-            key: 'navAiSwagger',
-            icon: BookOpen,
-            label: t('navSwagger'),
-            to: '/ai/swagger',
-          },
-          {
-            key: 'navAiRedoc',
-            icon: BookOpen,
-            label: t('navRedoc'),
-            to: '/ai/redoc',
-          },
-        );
-      }
-      if (isStaff && aiDjangoAdminHref) {
-        aiItems.push({
-          key: 'navAiDjangoAdmin',
-          icon: Lock,
-          label: t('navAiDjangoAdmin'),
-          openIn: 'external',
-          href: aiDjangoAdminHref,
+    if (isAiAdminSectionVisible(aiSettings)) {
+      const aiItems: AdminNavItem[] = [
+        {
+          key: 'navAiStatistics',
+          icon: BarChart3,
+          label: t('navAiStatistics'),
+          to: '/ai',
+        },
+      ];
+      if (aiUrl) {
+        aiItems.unshift({
+          key: 'navAgents',
+          icon: Bot,
+          label: t('navAgents'),
+          to: '/agents',
         });
+        if (isDeveloperMode) {
+          aiItems.push(
+            {
+              key: 'navAiSwagger',
+              icon: BookOpen,
+              label: t('navSwagger'),
+              to: '/ai/swagger',
+            },
+            {
+              key: 'navAiRedoc',
+              icon: BookOpen,
+              label: t('navRedoc'),
+              to: '/ai/redoc',
+            },
+          );
+        }
+        if (isStaff && aiDjangoAdminHref) {
+          aiItems.push({
+            key: 'navAiDjangoAdmin',
+            icon: Lock,
+            label: t('navAiDjangoAdmin'),
+            openIn: 'external',
+            href: aiDjangoAdminHref,
+          });
+        }
       }
+      sections.push({
+        id: 'admin-ai',
+        title: t('navAiGroup'),
+        subtitle: isDeveloperMode ? aiUrl : null,
+        items: aiItems,
+      });
     }
-    sections.push({
-      id: 'admin-ai',
-      title: t('navAiGroup'),
-      subtitle: isDeveloperMode ? aiUrl : null,
-      items: aiItems,
-    });
 
     return orderAdminSidebarSections(sections);
   }, [

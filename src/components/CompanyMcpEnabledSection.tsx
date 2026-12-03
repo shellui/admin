@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { fetchCompany, patchCompany } from '@/lib/companiesApi';
 import { getCompanyIdFromJwt, getIsCompanyOwnerFromJwt, getIsStaffFromJwt } from '@/lib/jwtCompany';
+import { askShelluiConfirm } from '@/lib/shelluiConfirm';
 
 type Props = {
   accessToken: string | null;
@@ -48,17 +49,29 @@ export function CompanyMcpEnabledSection({ accessToken }: Props) {
   const toggle = useCallback(async () => {
     if (!accessToken || companyId == null || enabled == null || !canEdit || saving) return;
     const next = !enabled;
+    if (!next) {
+      const confirmed = await askShelluiConfirm({
+        title: t('aiMcpPolicyConfirmOffTitle'),
+        description: t('aiMcpPolicyConfirmOffDescription'),
+        okLabel: t('aiMcpPolicyConfirmOffOk'),
+        cancelLabel: t('aiMcpPolicyConfirmOffCancel'),
+      });
+      if (!confirmed) return;
+    }
     setSaving(true);
     setError(null);
     try {
       const updated = await patchCompany(accessToken, companyId, { mcp_enabled: next });
       setEnabled(updated.mcp_enabled);
+      if (updated.mcp_enabled !== next) {
+        setError(t('aiMcpPolicySaveRejected'));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setSaving(false);
     }
-  }, [accessToken, canEdit, companyId, enabled, saving]);
+  }, [accessToken, canEdit, companyId, enabled, saving, t]);
 
   if (!accessToken || companyId == null) return null;
 
@@ -81,6 +94,9 @@ export function CompanyMcpEnabledSection({ accessToken }: Props) {
             <p className="text-sm font-medium">{t('aiMcpPolicyToggle')}</p>
             {enabled === false ? (
               <p className="text-xs text-muted-foreground">{t('aiMcpPolicyDisabledNote')}</p>
+            ) : null}
+            {!canEdit ? (
+              <p className="text-xs text-muted-foreground">{t('aiMcpPolicyMembersHint')}</p>
             ) : null}
             {error ? <p className="text-xs text-destructive">{error}</p> : null}
           </div>

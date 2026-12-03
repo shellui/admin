@@ -38,7 +38,12 @@ export function readSettingsAiService(
 
 /** Admin AI needs a URL, like Hosting. `showInAdmin: false` still hides it. */
 export function isAiAdminEnabled(ai: SettingsAiService | null | undefined): boolean {
-  return Boolean(normalizeServiceOrigin(ai?.url)) && ai?.showInAdmin !== false;
+  return Boolean(normalizeServiceOrigin(ai?.url)) && isAiAdminSectionVisible(ai);
+}
+
+/** AI section is shown even without a URL, unless the host set `showInAdmin: false`. */
+export function isAiAdminSectionVisible(ai: SettingsAiService | null | undefined): boolean {
+  return ai?.showInAdmin !== false;
 }
 
 let aiServiceUrlFromShellMessages: string | null = null;

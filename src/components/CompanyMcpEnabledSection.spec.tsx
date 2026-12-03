@@ -4,6 +4,10 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n';
 import { CompanyMcpEnabledSection } from '@/components/CompanyMcpEnabledSection';
 
+const { confirm } = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
+
+vi.mock('@/lib/shelluiConfirm', () => ({ askShelluiConfirm: confirm }));
+
 function sessionToken(claims: Record<string, unknown> = {}): string {
   const body = btoa(
     JSON.stringify({
@@ -42,9 +46,11 @@ describe('CompanyMcpEnabledSection', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    confirm.mockReset();
+    confirm.mockResolvedValue(true);
   });
 
-  it('loads the policy and lets an owner turn MCP off', async () => {
+  it('loads the policy and lets an owner turn MCP off after confirming', async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
       if (init?.method === 'PATCH') {
         return jsonResponse({ ...company, mcp_enabled: false });
@@ -67,6 +73,14 @@ describe('CompanyMcpEnabledSection', () => {
 
     fireEvent.click(toggle);
     await waitFor(() => {
+      expect(confirm).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Turn MCP off?',
+          description: 'All agents in this company will disconnect within about 15 seconds.',
+        }),
+      );
+    });
+    await waitFor(() => {
       const patch = fetchMock.mock.calls.find(
         (call) => (call[1] as RequestInit | undefined)?.method === 'PATCH',
       );
@@ -76,7 +90,30 @@ describe('CompanyMcpEnabledSection', () => {
     expect(await screen.findByText('MCP is disabled for this company.')).toBeTruthy();
   });
 
-  it('does not let a regular member change the toggle', async () => {
+  it('does not patch when the owner cancels the confirm dialog', async () => {
+    confirm.mockResolvedValue(false);
+    const fetchMock = vi.fn(async () => jsonResponse(company));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <CompanyMcpEnabledSection accessToken={sessionToken()} />
+      </I18nextProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole('switch', { name: 'MCP enabled' }));
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    expect(
+      fetchMock.mock.calls.some((call) => (call[1] as RequestInit | undefined)?.method === 'PATCH'),
+    ).toBe(false);
+    const toggle = screen.getByRole('switch', { name: 'MCP enabled' });
+    expect(
+      (toggle as HTMLButtonElement).getAttribute('aria-checked') ??
+        toggle.getAttribute('data-state'),
+    ).toMatch(/true|checked/);
+  });
+
+  it('shows why the switch is disabled for a regular member', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => jsonResponse(company)),
@@ -93,5 +130,31 @@ describe('CompanyMcpEnabledSection', () => {
     );
     const toggle = await screen.findByRole('switch', { name: 'MCP enabled' });
     expect(toggle.hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText('Only owners and staff can change this.')).toBeTruthy();
+  });
+
+  it('shows an inline error when the server ignores the change', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        const { mcp_enabled: _ignored, ...rest } = company;
+        return jsonResponse(rest);
+      }
+      return jsonResponse(company);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <CompanyMcpEnabledSection accessToken={sessionToken()} />
+      </I18nextProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole('switch', { name: 'MCP enabled' }));
+    expect(await screen.findByText('The server did not save this change.')).toBeTruthy();
+    const toggle = screen.getByRole('switch', { name: 'MCP enabled' });
+    expect(
+      (toggle as HTMLButtonElement).getAttribute('aria-checked') ??
+        toggle.getAttribute('data-state'),
+    ).toMatch(/true|checked/);
   });
 });

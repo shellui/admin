@@ -25,7 +25,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ### ✨ Feature
 
-- The AI sidebar section is always shown. Company owners can turn MCP off from AI statistics. When MCP is off, identity-service and ai-service refuse connections, and the shell hides AI UI. Statistics, agents, and API docs still need `aiService.url`.
+- The AI sidebar section is shown unless the host sets `aiService.showInAdmin` to `false`. Company owners and staff can turn MCP off from AI statistics after a confirmation. When MCP is off, identity-service and ai-service refuse connections, and recent Shellui shells hide AI UI. Statistics, agents, and API docs still need `aiService.url`.
 
 ## [0.11.3] - 2026-12-01
 
