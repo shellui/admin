@@ -62,6 +62,13 @@ vi.mock('@/hooks/useShelluiAccessToken', () => ({
 
 vi.mock('@/lib/jwtCompany', () => ({
   getCompanyIdFromJwt: () => mocks.companyId,
+  getIsCompanyOwnerFromJwt: () => true,
+  getIsStaffFromJwt: () => false,
+}));
+
+vi.mock('@/lib/companiesApi', () => ({
+  fetchCompany: vi.fn(async () => ({ id: mocks.companyId, mcp_enabled: true })),
+  patchCompany: vi.fn(),
 }));
 
 vi.mock('@/lib/companyAgentsApi', async (importOriginal) => {
