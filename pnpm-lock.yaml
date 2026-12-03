@@ -55,8 +55,8 @@ importers:
         specifier: 1.7.3
         version: 1.7.3(@floating-ui/dom@1.8.0)(@tiptap/extension-list@3.35.0(@tiptap/core@3.35.0(@tiptap/pm@3.35.0))(@tiptap/pm@3.35.0))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(happy-dom@21.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@shellui/sdk':
-        specifier: 0.8.7
-        version: 0.8.7(react@19.3.1)
+        specifier: 0.9.3
+        version: 0.9.3(react@19.3.1)
       '@tiptap/core':
         specifier: 3.35.0
         version: 3.35.0(@tiptap/pm@3.35.0)
@@ -1318,8 +1318,8 @@ packages:
     peerDependencies:
       selderee: ~0.12.0
 
-  '@shellui/sdk@0.8.7':
-    resolution: {integrity: sha512-aoBDf7n+0Q77v00b/SWubHhit4bSjepantBaNfH2PWQ3kx8M6MDHHQ9dycbJ7CGdlCC4BRlZgERmWgARqgs1eQ==}
+  '@shellui/sdk@0.9.3':
+    resolution: {integrity: sha512-hCB1/OS2RNsAhaeDkIvq9BOaxC6l6wutfxP+EroC2Wj18tzm0Dzge597IlIVZ5prr+pTX2eDiV77MVnbzbBOIQ==}
     peerDependencies:
       react: '>=18'
     peerDependenciesMeta:
@@ -3807,7 +3807,7 @@ snapshots:
       domhandler: 5.0.3
       selderee: 0.12.0
 
-  '@shellui/sdk@0.8.7(react@19.3.1)':
+  '@shellui/sdk@0.9.3(react@19.3.1)':
     dependencies:
       roarr: 7.21.7
     optionalDependencies:
