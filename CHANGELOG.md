@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [Unreleased]
+
+### ✨ Feature
+
+- The AI sidebar section is always shown. Company owners can turn MCP off from AI statistics. When MCP is off, identity-service and ai-service refuse connections, and the shell hides AI UI. Statistics, agents, and API docs still need `aiService.url`.
+
 ## [0.11.3] - 2026-12-01
 
 Requires Shellui 0.8.7 (`@shellui/sdk`).

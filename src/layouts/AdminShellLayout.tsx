@@ -1130,7 +1130,6 @@ export function AdminShellLayout() {
           };
         }
         if (isStandaloneAiGroupTitle(group.title)) {
-          if (!isAiAdminEnabled(aiSettings)) return null;
           return {
             ...group,
             title: t('navAiGroup'),
@@ -1298,21 +1297,21 @@ export function AdminShellLayout() {
       });
     }
 
+    const aiItems: AdminNavItem[] = [
+      {
+        key: 'navAiStatistics',
+        icon: BarChart3,
+        label: t('navAiStatistics'),
+        to: '/ai',
+      },
+    ];
     if (aiUrl) {
-      const aiItems: AdminNavItem[] = [
-        {
-          key: 'navAgents',
-          icon: Bot,
-          label: t('navAgents'),
-          to: '/agents',
-        },
-        {
-          key: 'navAiStatistics',
-          icon: BarChart3,
-          label: t('navAiStatistics'),
-          to: '/ai',
-        },
-      ];
+      aiItems.unshift({
+        key: 'navAgents',
+        icon: Bot,
+        label: t('navAgents'),
+        to: '/agents',
+      });
       if (isDeveloperMode) {
         aiItems.push(
           {
@@ -1338,13 +1337,13 @@ export function AdminShellLayout() {
           href: aiDjangoAdminHref,
         });
       }
-      sections.push({
-        id: 'admin-ai',
-        title: t('navAiGroup'),
-        subtitle: isDeveloperMode ? aiUrl : null,
-        items: aiItems,
-      });
     }
+    sections.push({
+      id: 'admin-ai',
+      title: t('navAiGroup'),
+      subtitle: isDeveloperMode ? aiUrl : null,
+      items: aiItems,
+    });
 
     return orderAdminSidebarSections(sections);
   }, [

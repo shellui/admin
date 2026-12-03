@@ -129,6 +129,14 @@ const resources = {
       navAiDjangoAdmin: 'Django admin',
       navEmailDjangoAdmin: 'Django admin',
       aiMissingTitle: 'ai-service URL not configured',
+      aiMcpPolicyTitle: 'MCP',
+      aiMcpPolicyDescription:
+        'When this is off, MCP clients cannot connect, and Shellui hides AI UI for this company.',
+      aiMcpPolicyToggle: 'MCP enabled',
+      aiMcpPolicyLoading: 'Loading MCP policy.',
+      aiMcpPolicySaving: 'Saving MCP policy.',
+      aiMcpPolicyDisabledNote: 'MCP is disabled for this company.',
+      aiStatusUrlMissing: 'Set aiService.url in the shell config to load MCP statistics.',
       aiStatusTitle: 'AI statistics',
       aiStatusDescription:
         'MCP gateway URL and agent activity for your company in this environment.',
@@ -2311,6 +2319,15 @@ const resources = {
       navAiDjangoAdmin: 'Admin Django',
       navEmailDjangoAdmin: 'Admin Django',
       aiMissingTitle: 'URL ai-service non configurée',
+      aiMcpPolicyTitle: 'MCP',
+      aiMcpPolicyDescription:
+        'Lorsque cette option est désactivée, les clients MCP ne peuvent pas se connecter, et Shellui masque l’interface IA pour cette entreprise.',
+      aiMcpPolicyToggle: 'MCP activé',
+      aiMcpPolicyLoading: 'Chargement de la politique MCP.',
+      aiMcpPolicySaving: 'Enregistrement de la politique MCP.',
+      aiMcpPolicyDisabledNote: 'MCP est désactivé pour cette entreprise.',
+      aiStatusUrlMissing:
+        'Définissez aiService.url dans la configuration du shell pour charger les statistiques MCP.',
       aiStatusTitle: 'Statistiques IA',
       aiStatusDescription:
         'URL de la passerelle MCP et activité des agents pour votre entreprise dans cet environnement.',

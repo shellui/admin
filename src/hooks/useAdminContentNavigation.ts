@@ -299,15 +299,15 @@ export function useAdminContentNavigation(): AdminContentFrame {
     const aiUrl = isAiAdminEnabled(aiService)
       ? aiService?.url?.trim().replace(/\/+$/, '') || null
       : null;
+    const statusHash = buildAdminHashContentUrl(origin, 'ai', '', '');
+    items.push({
+      label: 'Status',
+      path: 'ai',
+      url: statusHash,
+      embedUrl: statusHash,
+      useHashRouter: true,
+    });
     if (aiUrl) {
-      const statusHash = buildAdminHashContentUrl(origin, 'ai', '', '');
-      items.push({
-        label: 'Status',
-        path: 'ai',
-        url: statusHash,
-        embedUrl: statusHash,
-        useHashRouter: true,
-      });
       const agentsHash = buildAdminHashContentUrl(origin, 'agents', '', '');
       items.push({
         label: 'Agents',

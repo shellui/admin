@@ -204,6 +204,15 @@ describe('AI sidebar navigation', () => {
     await i18n.changeLanguage('en');
   });
 
+  it('shows the AI section with Statistics when aiService.url is missing', () => {
+    hooks.isStaff = false;
+    hooks.ai = { url: null };
+    renderShell();
+
+    expect(sectionHrefs(/^AI/)).toEqual(['/ai']);
+    expect(screen.queryByRole('link', { name: /Agents/ })).toBeNull();
+  });
+
   it('labels AI status as Statistics, uses the statistics icon, and places it below Agents', () => {
     hooks.isStaff = false;
     hooks.ai = { url: 'https://ai.example' };
