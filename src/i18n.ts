@@ -133,10 +133,10 @@ const resources = {
       marketplaceStatCatalogApps: 'Apps in Marketplace',
       marketplaceMembersTitle: 'Member installs',
       marketplaceMembersDescription:
-        'When on, members add apps from Marketplace to their own sidebar. Off by default.',
-      marketplaceMembersLabel: 'Members can install apps',
-      marketplaceMembersOn: 'Members can now install apps.',
-      marketplaceMembersOff: 'Members can no longer install apps.',
+        "When on, this service records member installs. The real install lives in the person's shell and identity overlay, so a member who skips the ping is not blocked here. Off by default.",
+      marketplaceMembersLabel: 'Record member installs',
+      marketplaceMembersOn: 'Marketplace now records member installs.',
+      marketplaceMembersOff: 'Marketplace no longer records member installs.',
       marketplaceCompanyAppsTitle: 'Company apps',
       marketplaceCompanyAppsDescription:
         'Every member gets these apps. Members can unpin them but not uninstall them.',
@@ -2348,10 +2348,10 @@ const resources = {
       marketplaceStatCatalogApps: 'Applications dans Marketplace',
       marketplaceMembersTitle: 'Installations des membres',
       marketplaceMembersDescription:
-        'Activé, les membres ajoutent des applications de Marketplace à leur barre latérale. Désactivé par défaut.',
-      marketplaceMembersLabel: 'Les membres peuvent installer des applications',
-      marketplaceMembersOn: 'Les membres peuvent maintenant installer des applications.',
-      marketplaceMembersOff: 'Les membres ne peuvent plus installer d’applications.',
+        'Activé, ce service enregistre les installations des membres. L’installation réelle vit dans le shell et le calque de navigation de la personne, donc un membre qui ignore le signal n’est pas bloqué ici. Désactivé par défaut.',
+      marketplaceMembersLabel: 'Enregistrer les installations des membres',
+      marketplaceMembersOn: 'Marketplace enregistre maintenant les installations des membres.',
+      marketplaceMembersOff: 'Marketplace n’enregistre plus les installations des membres.',
       marketplaceCompanyAppsTitle: 'Applications d’entreprise',
       marketplaceCompanyAppsDescription:
         'Chaque membre reçoit ces applications. Les membres peuvent les désépingler, pas les désinstaller.',

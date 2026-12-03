@@ -61,7 +61,7 @@ describe('MarketplacePage', () => {
     api.setMembersCanInstall.mockResolvedValue({ ...company, usersEnabled: true });
     renderPage();
     fireEvent.click(await screen.findByRole('switch'));
-    expect(await screen.findByText('Members can now install apps.')).toBeTruthy();
+    expect(await screen.findByText('Marketplace now records member installs.')).toBeTruthy();
     expect(api.setMembersCanInstall).toHaveBeenCalledWith(
       'https://api.marketplace.example',
       'token',
