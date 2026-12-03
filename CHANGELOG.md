@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [Unreleased]
+
+Requires a Shellui release that sends `settings.marketplace`, and marketplace-service with `/api/company`.
+
+### ✨ Feature
+
+- **Marketplace:** A Marketplace section between Storage and Hosting when the shell turns on Shellui Marketplace. Company admins choose whether members install apps (off by default), see install stats and the most installed apps, and pick company apps every member gets, with a catalog search. Each change shows its result next to its button. Swagger and ReDoc for marketplace-service in developer mode. EN and FR.
+
 ## [0.11.3] - 2026-12-01
 
 Requires Shellui 0.8.7 (`@shellui/sdk`).
