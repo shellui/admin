@@ -13,7 +13,7 @@ const hooks = vi.hoisted(() => ({
   email: { url: 'http://localhost:8003/', showInAdmin: true as boolean | undefined },
   storage: { url: null as string | null },
   hosting: { url: null as string | null },
-  ai: { url: null as string | null, showInAdmin: undefined as boolean | undefined },
+  ai: { url: null as string | null } as { url: string | null; showInAdmin?: boolean },
   marketplace: null as string | null,
 }));
 

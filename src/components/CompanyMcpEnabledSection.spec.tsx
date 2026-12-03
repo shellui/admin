@@ -92,7 +92,9 @@ describe('CompanyMcpEnabledSection', () => {
 
   it('does not patch when the owner cancels the confirm dialog', async () => {
     confirm.mockResolvedValue(false);
-    const fetchMock = vi.fn(async () => jsonResponse(company));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      jsonResponse(company),
+    );
     vi.stubGlobal('fetch', fetchMock);
 
     render(
@@ -103,9 +105,7 @@ describe('CompanyMcpEnabledSection', () => {
 
     fireEvent.click(await screen.findByRole('switch', { name: 'MCP enabled' }));
     await waitFor(() => expect(confirm).toHaveBeenCalled());
-    expect(
-      fetchMock.mock.calls.some((call) => (call[1] as RequestInit | undefined)?.method === 'PATCH'),
-    ).toBe(false);
+    expect(fetchMock.mock.calls.some((call) => call[1]?.method === 'PATCH')).toBe(false);
     const toggle = screen.getByRole('switch', { name: 'MCP enabled' });
     expect(
       (toggle as HTMLButtonElement).getAttribute('aria-checked') ??
