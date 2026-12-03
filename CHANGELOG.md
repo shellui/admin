@@ -23,9 +23,12 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ## [Unreleased]
 
+Requires a Shellui release that sends `settings.marketplace`, and marketplace-service with `/api/company`.
+
 ### ✨ Feature
 
 - The AI sidebar section is shown unless the host sets `aiService.showInAdmin` to `false`. Company owners and staff can turn MCP off from AI statistics after a confirmation. When MCP is off, identity-service and ai-service refuse connections, and recent Shellui shells hide AI UI. Statistics, agents, and API docs still need `aiService.url`.
+- **Marketplace:** A Marketplace section between Storage and Hosting when the shell turns on Shellui Marketplace. Company admins choose whether members install apps (off by default), see install stats and the most installed apps, and pick company apps every member gets, with a catalog search. Each change shows its result next to its button. Swagger and ReDoc for marketplace-service in developer mode. EN and FR.
 
 ## [0.11.3] - 2026-12-01
 

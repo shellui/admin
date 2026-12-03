@@ -25,6 +25,7 @@ import { UsersListPage } from '@/pages/UsersListPage';
 import { HostingAppDetailPage } from '@/pages/HostingAppDetailPage';
 import { HostingAppsPage } from '@/pages/HostingAppsPage';
 import { HostingStatisticsPage } from '@/pages/HostingStatisticsPage';
+import { MarketplacePage } from '@/pages/MarketplacePage';
 import { IdentityStatisticsPage } from '@/pages/IdentityStatisticsPage';
 import { StorageStatisticsPage } from '@/pages/StorageStatisticsPage';
 import { EmailServiceGate } from '@/features/email/EmailServiceGate';
@@ -301,6 +302,9 @@ export const router = createHashRouter([
           { path: 'hosting/swagger', element: null },
           { path: 'hosting/redoc', element: null },
           { path: 'hosting', element: <HostingAppsPage /> },
+          { path: 'marketplace', element: <MarketplacePage /> },
+          { path: 'marketplace/swagger', element: null },
+          { path: 'marketplace/redoc', element: null },
           { path: 'app/:appPath', element: null },
           { path: '*', element: <NotFoundPage /> },
         ],
