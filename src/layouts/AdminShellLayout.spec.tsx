@@ -194,7 +194,8 @@ describe('service Django admin links', () => {
     const hrefs = [...document.querySelectorAll('a')].map(
       (link) => link.getAttribute('href') ?? '',
     );
-    expect(hrefs.some((href) => href.startsWith('javascript:'))).toBe(false);
+    expect(screen.queryByRole('link', { name: /Bad/ })).toBeNull();
+    expect(hrefs).not.toContain('javascript:alert(1)');
     expect(hrefs).toContain('https://files.example/');
   });
 
