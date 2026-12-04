@@ -37,6 +37,38 @@ describe('isAllowedParentOrigin', () => {
     expect(isAllowedParentOrigin('https://dashboard.shellui.com', prod)).toBe(true);
   });
 
+  it('matches an IPv4-mapped IPv6 origin as IPv4', () => {
+    setRuntimeParentOrigins(['https://[::ffff:192.0.2.1]:8443']);
+    expect(isAllowedParentOrigin('https://192.0.2.1:8443', prod)).toBe(true);
+    expect(isAllowedParentOrigin('https://[::ffff:192.0.2.1]:8443', prod)).toBe(true);
+    expect(isAllowedParentOrigin('https://[::ffff:c000:201]:8443', prod)).toBe(true);
+    expect(
+      isAllowedParentOrigin('https://[0000:0000:0000:0000:0000:ffff:192.0.2.1]:8443', prod),
+    ).toBe(true);
+    expect(isAllowedParentOrigin('https://[::ffff:999.0.0.1]', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://[::ffff:127.0.0.1]:5173', { dev: true })).toBe(true);
+  });
+
+  it('rejects every http origin outside dev, including listed and mapped ones', () => {
+    setRuntimeParentOrigins([
+      'http://shell.internal:3000',
+      'http://192.0.2.1:8080',
+      'http://localhost:5173',
+      'http://[::ffff:10.0.0.1]:8080',
+    ]);
+    expect(isAllowedParentOrigin('http://shell.internal:3000', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://192.0.2.1:8080', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://localhost:5173', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://[::ffff:10.0.0.1]:8080', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://10.0.0.1:8080', prod)).toBe(false);
+
+    const dev = { dev: true };
+    expect(isAllowedParentOrigin('http://shell.internal:3000', dev)).toBe(true);
+    expect(isAllowedParentOrigin('http://192.0.2.1:8080', dev)).toBe(true);
+    expect(isAllowedParentOrigin('http://localhost:5173', dev)).toBe(true);
+    expect(isAllowedParentOrigin('http://[::ffff:10.0.0.1]:8080', dev)).toBe(true);
+  });
+
   it('allows a listed https IPv6 origin and keeps http IPv6 off outside dev', () => {
     setRuntimeParentOrigins(['https://[2001:db8::1]:8443']);
     expect(isAllowedParentOrigin('https://[2001:db8::1]:8443', prod)).toBe(true);

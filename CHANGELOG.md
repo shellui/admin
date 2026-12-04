@@ -23,6 +23,10 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ## [Unreleased]
 
+### 🔒 Security
+
+- **Frame ancestors:** Outside dev, the Docker entrypoint omits every `http` origin from `FRAME_ANCESTORS` and `/parent-origins.json`. Set `DEV=1` to keep `http` origins. The parent allowlist rejects every `http` origin outside dev. An IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) is written and matched as IPv4. A mapped address that is not valid IPv4 is omitted.
+
 ### 🐛 Bug Fixes
 
 - **Marketplace:** When the Marketplace address is not an absolute http(s) URL, the page says the URL is not configured.
