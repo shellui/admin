@@ -5,8 +5,9 @@
 # Each entry must be 'self' or an http(s) origin. A bare * is refused.
 # Exact http(s) origins are also written for the app parent allowlist.
 # A one-label wildcard stays in the header only. The app matches exact origins.
-# An http IPv6 origin is omitted unless DEV is 1 or true.
+# An http origin is omitted unless DEV is 1 or true.
 # ::ffff:a.b.c.d (and the hex form ::ffff:hhhh:hhhh) is written as IPv4.
+# A mapped address that is not valid IPv4 is omitted.
 set -euf
 
 OUT="${FRAME_ANCESTORS_CONF:-/etc/nginx/snippets/frame-ancestors.conf}"
@@ -41,9 +42,41 @@ hex_int() {
   printf '%s' "$n"
 }
 
+# Lowercase and strip leading zeros from each hex group. Dotted groups stay.
+canon_ipv6() {
+  canon_addr=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+  canon_ifs=$IFS
+  IFS=:
+  # Intentional split on ':'. Empty groups from '::' must stay empty.
+  # shellcheck disable=SC2086
+  set -- $canon_addr
+  IFS=$canon_ifs
+  canon_out=
+  canon_sep=
+  for canon_group do
+    case $canon_group in
+      *.*) canon_piece=$canon_group ;;
+      '') canon_piece= ;;
+      *)
+        canon_piece=$canon_group
+        while :; do
+          case $canon_piece in
+            0?*) canon_piece=${canon_piece#0} ;;
+            *) break ;;
+          esac
+        done
+        [ -n "$canon_piece" ] || canon_piece=0
+        ;;
+    esac
+    canon_out="${canon_out}${canon_sep}${canon_piece}"
+    canon_sep=:
+  done
+  printf '%s' "$canon_out"
+}
+
 # IPv4 form of an IPv4-mapped IPv6 host, or nothing.
 mapped_ipv4() {
-  addr=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+  addr=$(canon_ipv6 "$1")
   ipv4=
   case $addr in
     ::ffff:*.*.*.*) ipv4=${addr#::ffff:} ;;
@@ -86,6 +119,22 @@ hex_to_ipv4() {
   printf '%s.%s.%s.%s' \
     $((hi_n / 256)) $((hi_n % 256)) \
     $((lo_n / 256)) $((lo_n % 256))
+}
+
+# True when the host is an IPv4-mapped IPv6 address, rewritten or not.
+is_mapped_host() {
+  mapped_rest=${1#*://}
+  case $mapped_rest in
+    *\]:*) mapped_bracket=${mapped_rest%:*} ;;
+    *) mapped_bracket=$mapped_rest ;;
+  esac
+  mapped_addr=${mapped_bracket#\[}
+  mapped_addr=${mapped_addr%\]}
+  mapped_addr=$(canon_ipv6 "$mapped_addr")
+  case $mapped_addr in
+    ::ffff:*|0:0:0:0:0:ffff:*) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 # Rewrite an IPv4-mapped IPv6 origin to IPv4. Other values are unchanged.
@@ -135,15 +184,20 @@ json='['
 sep=''
 for entry in $ancestors; do
   entry="${entry%/}"
+  raw=$entry
   entry=$(normalize_origin "$entry")
   if [ "$entry" != "'self'" ] && ! printf '%s' "$entry" | grep -Eq "$ORIGIN_RE"; then
     echo "shellui: FRAME_ANCESTORS entry is not an http(s) origin: $entry" >&2
     exit 1
   fi
+  if [ "$entry" = "$raw" ] && is_mapped_host "$raw"; then
+    echo "shellui: omitting IPv4-mapped origin that is not valid IPv4: $entry" >&2
+    continue
+  fi
   case $entry in
-    http://\[*)
+    http://*)
       if [ "$dev_mode" -eq 0 ]; then
-        echo "shellui: omitting http IPv6 origin outside dev: $entry" >&2
+        echo "shellui: omitting http origin outside dev: $entry" >&2
         continue
       fi
       ;;

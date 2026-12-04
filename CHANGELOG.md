@@ -25,7 +25,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ### 🔒 Security
 
-- **Frame ancestors:** Outside dev, the Docker entrypoint omits an `http` IPv6 origin (for example `http://[::1]`) from `FRAME_ANCESTORS`. Set `DEV=1` to keep it. An IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) is written and matched as IPv4.
+- **Frame ancestors:** Outside dev, the Docker entrypoint omits every `http` origin from `FRAME_ANCESTORS` and `/parent-origins.json`. Set `DEV=1` to keep `http` origins. The parent allowlist rejects every `http` origin outside dev. An IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) is written and matched as IPv4. A mapped address that is not valid IPv4 is omitted.
 
 ### 🐛 Bug Fixes
 
