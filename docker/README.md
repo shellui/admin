@@ -43,7 +43,7 @@ Opening the container URL directly shows the notice **Open this app from Shellui
 
 ## Required environment variables
 
-This image reads only `FRAME_ANCESTORS`. The shell passes `backend.url`, `storage.url`, `hosting.url`, and `email.url` when it embeds the app.
+This image reads only `FRAME_ANCESTORS`. The shell passes `backend.url`, `storage.url`, `hosting.url`, and `email.url` when it embeds the app. The entrypoint also writes the http(s) origins to `/parent-origins.json`. The app uses that list, with `https://dashboard.shellui.com`, when deciding whether the parent may pass settings.
 
 | Variable          | Required          | Description                                                                                                                                                                                 |
 | ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

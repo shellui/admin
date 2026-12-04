@@ -6,6 +6,8 @@ import { LangProvider, getLangFromSettings } from '@/contexts/LangContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { getAppearanceFromSettings, applyThemeToDocument } from '@/lib/theme';
 import { isEmbeddedInShell } from '@/lib/embed';
+import { isAllowedParentOrigin, loadRuntimeParentOrigins } from '@/lib/parentOriginAllowlist';
+import { expectedParentOrigin } from '@/lib/parentOrigin';
 import { hydrateAiServiceUrlFromSdk } from '@/lib/aiServiceUrl';
 import { hydrateAuthBackendBaseUrlFromSdk } from '@/lib/backendUrl';
 import { snapshotTrustedShellSettings, getTrustedShellSettings } from '@/lib/trustedShellSettings';
@@ -16,16 +18,27 @@ import i18n, { i18nInit } from '@/i18n';
 import { router } from '@/router';
 import '@/index.css';
 
-async function bootstrap() {
-  await i18nInit;
-
-  if (!isEmbeddedInShell()) {
-    await i18n.changeLanguage(i18n.language || 'en');
+function showStandalone() {
+  return i18n.changeLanguage(i18n.language || 'en').then(() => {
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <StandaloneNotice />
       </StrictMode>,
     );
+  });
+}
+
+async function bootstrap() {
+  await i18nInit;
+
+  if (!isEmbeddedInShell()) {
+    await showStandalone();
+    return;
+  }
+
+  await loadRuntimeParentOrigins();
+  if (!isAllowedParentOrigin(expectedParentOrigin())) {
+    await showStandalone();
     return;
   }
 

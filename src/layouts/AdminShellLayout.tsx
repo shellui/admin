@@ -263,22 +263,25 @@ const buildCustomNavItems = (
   if (!items?.length) return [];
   return items
     .filter((item) => !item.requiresStaff || includeStaffItems)
-    .map((item) => {
+    .flatMap((item) => {
+      const href = resolveAdminAppUrl(item.url, authBackendBaseUrl);
+      if (!href) return [];
       const path = item.path.replace(/^\/+/, '');
       const openIn = item.openIn === 'external' ? 'external' : 'default';
-      const href = resolveAdminAppUrl(item.url, authBackendBaseUrl);
       const useLockIcon =
         path === 'django-admin' ||
         path.includes('django-admin') ||
         item.url.includes('/admin') ||
         Boolean(item.requiresStaff && path.includes('django'));
-      return {
-        key: item.path,
-        label: item.label,
-        icon: useLockIcon ? Lock : AppWindow,
-        openIn,
-        ...(openIn === 'external' ? { href } : { to: toCustomAppRoutePath(item.path) }),
-      };
+      return [
+        {
+          key: item.path,
+          label: item.label,
+          icon: useLockIcon ? Lock : AppWindow,
+          openIn,
+          ...(openIn === 'external' ? { href } : { to: toCustomAppRoutePath(item.path) }),
+        },
+      ];
     });
 };
 
@@ -1084,9 +1087,7 @@ export function AdminShellLayout() {
     authBackendBaseUrl,
   );
   const customSectionTitle = administration?.title?.trim() || t('navApplicationsGroup');
-  const djangoAdminHref = authBackendBaseUrl
-    ? resolveAdminAppUrl('/admin/', authBackendBaseUrl)
-    : null;
+  const djangoAdminHref = resolveAdminAppUrl('/admin/', authBackendBaseUrl);
   const storageDjangoAdminHref = storageUrl ? `${storageUrl}/admin/` : null;
   const hostingDjangoAdminHref = hostingUrl ? `${hostingUrl}/admin/` : null;
   const emailUrl = isEmailAdminEnabled(emailSettings)

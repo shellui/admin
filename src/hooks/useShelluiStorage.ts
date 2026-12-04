@@ -10,14 +10,14 @@ function readStorage(settings: Settings | null | undefined): SettingsStorage | n
   const url =
     normalizeServiceOrigin(fromShell?.url) ??
     readDevServiceUrlFromEnv(import.meta.env.VITE_STORAGE_URL);
-  if (!url) return fromShell?.url ? fromShell : null;
+  if (!url) return null;
   const filesUrl =
     normalizeServiceOrigin(fromShell?.filesUrl) ??
     readDevServiceUrlFromEnv(import.meta.env.VITE_FILES_URL);
   return {
     ...fromShell,
     url,
-    ...(filesUrl ? { filesUrl } : {}),
+    filesUrl: filesUrl ?? undefined,
   };
 }
 

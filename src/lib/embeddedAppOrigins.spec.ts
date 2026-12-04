@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Settings } from '@shellui/sdk';
 
 const sdk = vi.hoisted(() => ({
@@ -103,6 +103,11 @@ describe('setupEmbeddedAppMessageSecurity', () => {
   beforeEach(() => {
     sdk.configureMessageSecurity.mockReset();
     sdk.listeners.clear();
+    vi.stubEnv('VITE_SHELL_PARENT_ORIGINS', 'https://shell.example');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('configures from initial settings and replaces the full list on updates', () => {

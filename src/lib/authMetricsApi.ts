@@ -1,5 +1,5 @@
 import { bearerFetch } from './shellAccessToken';
-import { AuthBackendNotConfiguredError, getAuthBackendBaseUrl } from '@/lib/backendUrl';
+import { requireAuthBackendBaseUrl } from '@/lib/backendUrl';
 import { getCompanyIdFromJwt } from '@/lib/jwtCompany';
 
 export type AuthSuccessfulLogin = {
@@ -82,8 +82,7 @@ export async function fetchAuthMetricsSnapshot(accessToken: string): Promise<Aut
   if (!companyId) {
     throw new Error('Missing company_id in access token.');
   }
-  const base = getAuthBackendBaseUrl();
-  if (!base) throw new AuthBackendNotConfiguredError();
+  const base = requireAuthBackendBaseUrl();
   const res = await bearerFetch(
     `${base}/api/v1/stats`,
     {

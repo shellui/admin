@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Settings } from '@shellui/sdk';
 import { readExplicitAuthBackendBaseUrl, resolveAuthBackendBaseUrl } from '@/lib/backendUrl';
+import { normalizeServiceOrigin } from '@/lib/emailServiceUrl';
 import { addParentSettingsListener } from '@/lib/parentSettingsListener';
-
-function normalizeExplicit(raw: string | null | undefined): string | null {
-  if (typeof raw !== 'string' || !raw.trim()) return null;
-  return raw.trim().replace(/\/+$/, '');
-}
 
 /**
  * Identity URL for this frame (`settings.authBackendBaseUrl`).
@@ -20,7 +16,7 @@ export function useShelluiAuthBackendBaseUrl(): string | null {
     const apply = (message: { payload?: unknown }) => {
       const settings = (message.payload as { settings?: Settings } | undefined)?.settings;
       if (!settings) return;
-      const next = normalizeExplicit(settings.authBackendBaseUrl ?? undefined);
+      const next = normalizeServiceOrigin(settings.authBackendBaseUrl ?? undefined);
       if (next) setExplicit(next);
     };
 

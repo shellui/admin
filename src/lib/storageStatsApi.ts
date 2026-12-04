@@ -1,11 +1,12 @@
+import { normalizeServiceOrigin } from '@/lib/emailServiceUrl';
+import { requireAbsoluteServiceUrl } from '@/lib/serviceAuthFetch';
 import { bearerFetch } from './shellAccessToken';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
 
 /** storage-service base URL from host `storage.url` (via SDK). */
 export function useStorageBaseUrl(): string | null {
   const storage = useShelluiStorage();
-  const url = storage?.url?.trim().replace(/\/+$/, '') || null;
-  return url;
+  return normalizeServiceOrigin(storage?.url);
 }
 
 export async function fetchStorageStats(
@@ -13,8 +14,9 @@ export async function fetchStorageStats(
   accessToken: string,
   days = 14,
 ): Promise<StorageStatsSnapshot> {
+  const base = requireAbsoluteServiceUrl(storageBaseUrl);
   const response = await bearerFetch(
-    `${storageBaseUrl.replace(/\/+$/, '')}/storage/v1/stats?days=${days}`,
+    `${base}/storage/v1/stats?days=${days}`,
     { headers: { Accept: 'application/json' } },
     accessToken,
   );

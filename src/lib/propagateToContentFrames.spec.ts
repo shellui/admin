@@ -56,10 +56,12 @@ describe('setupContentFrameMessagePropagation', () => {
     propagateMessage.mockReset();
     sendMessage.mockReset();
     getLiveIframes.mockReset();
+    vi.stubEnv('VITE_SHELL_PARENT_ORIGINS', SHELL_ORIGIN);
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   async function forwardInChrome(message: {

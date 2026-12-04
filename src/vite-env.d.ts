@@ -14,6 +14,8 @@ interface ImportMetaEnv {
   readonly VITE_FILES_URL?: string;
   readonly VITE_AI_SERVICE_URL?: string;
   readonly VITE_COMPANY_AGENTS_MOCK?: string;
+  /** Space-separated shell origins allowed to embed this build. */
+  readonly VITE_SHELL_PARENT_ORIGINS?: string;
 }
 
 interface ImportMeta {
