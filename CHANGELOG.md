@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [Unreleased]
+
+### 🐛 Bug Fixes
+
+- **Marketplace:** When the Marketplace address is not an absolute http(s) URL, the page says the URL is not configured.
+
 ## [0.11.4] - 2026-12-03
 
 Requires Shellui 0.9.3 (`@shellui/sdk`, for `settings.marketplace`) and marketplace-service 0.9.1 (`/api/company`).

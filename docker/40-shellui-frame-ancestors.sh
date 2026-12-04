@@ -9,7 +9,8 @@ set -euf
 
 OUT="${FRAME_ANCESTORS_CONF:-/etc/nginx/snippets/frame-ancestors.conf}"
 ORIGINS_JSON="${PARENT_ORIGINS_JSON:-/usr/share/nginx/html/parent-origins.json}"
-ORIGIN_RE='^https?://(\*\.)?[A-Za-z0-9.-]+(:[0-9]+)?$'
+# Hostname, one-label wildcard, or an IPv6 address in brackets, plus an optional port.
+ORIGIN_RE='^https?://((\*\.)?[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+])(:[0-9]+)?$'
 
 ancestors="${FRAME_ANCESTORS:-}"
 if [ -z "$ancestors" ]; then

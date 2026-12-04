@@ -42,4 +42,21 @@ describe('frame-ancestors entrypoint', () => {
     );
     expect(readFileSync(json, 'utf8').trim()).toBe('["https://dashboard.example.com"]');
   });
+
+  it('accepts an IPv6 origin in the header and parent-origins.json', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'shellui-frame-'));
+    const conf = join(dir, 'frame-ancestors.conf');
+    const json = join(dir, 'parent-origins.json');
+    const origin = 'https://[2001:db8::1]:8443';
+    execFileSync('sh', [scriptPath], {
+      env: {
+        ...process.env,
+        FRAME_ANCESTORS: origin,
+        FRAME_ANCESTORS_CONF: conf,
+        PARENT_ORIGINS_JSON: json,
+      },
+    });
+    expect(readFileSync(conf, 'utf8')).toContain(`frame-ancestors ${origin}`);
+    expect(readFileSync(json, 'utf8').trim()).toBe(`["${origin}"]`);
+  });
 });

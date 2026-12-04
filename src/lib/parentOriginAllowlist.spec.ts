@@ -30,6 +30,23 @@ describe('isAllowedParentOrigin', () => {
     ).toBe(true);
   });
 
+  it('rejects lookalike hosts and an http downgrade of the official dashboard', () => {
+    expect(isAllowedParentOrigin('https://dashboard.shellui.com.evil.com', prod)).toBe(false);
+    expect(isAllowedParentOrigin('https://evildashboard.shellui.com', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://dashboard.shellui.com', prod)).toBe(false);
+    expect(isAllowedParentOrigin('https://dashboard.shellui.com', prod)).toBe(true);
+  });
+
+  it('allows a listed https IPv6 origin and keeps http IPv6 off outside dev', () => {
+    setRuntimeParentOrigins(['https://[2001:db8::1]:8443']);
+    expect(isAllowedParentOrigin('https://[2001:db8::1]:8443', prod)).toBe(true);
+    resetRuntimeParentOrigins();
+    setRuntimeParentOrigins(['http://[2001:db8::1]:8443']);
+    expect(isAllowedParentOrigin('http://[2001:db8::1]:8443', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://[::1]:5173', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://[::1]:5173', { dev: true })).toBe(true);
+  });
+
   it('adds exact origins published with the image', () => {
     setRuntimeParentOrigins(['https://region.example/', 'javascript:alert(1)', 1]);
     expect(isAllowedParentOrigin('https://region.example', prod)).toBe(true);
