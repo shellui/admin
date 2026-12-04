@@ -21,6 +21,35 @@ function defaultEnv(): ParentOriginAllowlistEnv {
   };
 }
 
+/** Four decimal octets from 0 to 255, or null. */
+function canonicalIpv4(text: string): string | null {
+  const parts = text.split('.');
+  if (parts.length !== 4) return null;
+  const nums: number[] = [];
+  for (const part of parts) {
+    if (!/^(?:0|[1-9]\d{0,2})$/.test(part)) return null;
+    const n = Number(part);
+    if (n > 255) return null;
+    nums.push(n);
+  }
+  return nums.join('.');
+}
+
+/**
+ * IPv4 form of an IPv4-mapped IPv6 host (`::ffff:a.b.c.d` or `::ffff:hhhh:hhhh`).
+ * `hostname` may include the brackets `URL.hostname` keeps in Node.
+ */
+function mappedIpv4(hostname: string): string | null {
+  const host = hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const dotted = /^(?:(?:0:){5}ffff|::ffff):(\d{1,3}(?:\.\d{1,3}){3})$/.exec(host);
+  if (dotted) return canonicalIpv4(dotted[1]);
+  const hex = /^(?:(?:0:){5}ffff|::ffff):([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(host);
+  if (!hex) return null;
+  const hi = Number.parseInt(hex[1], 16);
+  const lo = Number.parseInt(hex[2], 16);
+  return `${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`;
+}
+
 /** `scheme://host[:port]`, or null when the value is not an absolute http(s) URL. */
 function httpOrigin(value: string): string | null {
   const trimmed = value.trim();
@@ -29,6 +58,11 @@ function httpOrigin(value: string): string | null {
     const url = new URL(trimmed);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     if (url.username || url.password) return null;
+    const mapped = mappedIpv4(url.hostname);
+    if (mapped) {
+      const port = url.port ? `:${url.port}` : '';
+      return `${url.protocol}//${mapped}${port}`;
+    }
     return url.origin;
   } catch {
     return null;

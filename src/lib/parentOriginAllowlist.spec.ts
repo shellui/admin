@@ -37,6 +37,15 @@ describe('isAllowedParentOrigin', () => {
     expect(isAllowedParentOrigin('https://dashboard.shellui.com', prod)).toBe(true);
   });
 
+  it('matches an IPv4-mapped IPv6 origin as IPv4', () => {
+    setRuntimeParentOrigins(['http://[::ffff:192.0.2.1]:8080']);
+    expect(isAllowedParentOrigin('http://192.0.2.1:8080', prod)).toBe(true);
+    expect(isAllowedParentOrigin('http://[::ffff:192.0.2.1]:8080', prod)).toBe(true);
+    expect(isAllowedParentOrigin('http://[::ffff:c000:201]:8080', prod)).toBe(true);
+    expect(isAllowedParentOrigin('http://[::ffff:127.0.0.1]:5173', prod)).toBe(false);
+    expect(isAllowedParentOrigin('http://[::ffff:127.0.0.1]:5173', { dev: true })).toBe(true);
+  });
+
   it('allows a listed https IPv6 origin and keeps http IPv6 off outside dev', () => {
     setRuntimeParentOrigins(['https://[2001:db8::1]:8443']);
     expect(isAllowedParentOrigin('https://[2001:db8::1]:8443', prod)).toBe(true);

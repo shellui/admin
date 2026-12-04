@@ -43,11 +43,11 @@ Opening the container URL directly shows the notice **Open this app from Shellui
 
 ## Required environment variables
 
-This image reads only `FRAME_ANCESTORS`. The shell passes `backend.url`, `storage.url`, `hosting.url`, and `email.url` when it embeds the app. The entrypoint also writes the http(s) origins to `/parent-origins.json`. The app uses that list, with `https://dashboard.shellui.com`, when deciding whether the parent may pass settings.
+This image reads `FRAME_ANCESTORS`. Set `DEV=1` to keep an `http` IPv6 origin. The shell passes `backend.url`, `storage.url`, `hosting.url`, and `email.url` when it embeds the app. The entrypoint also writes the http(s) origins to `/parent-origins.json`. The app uses that list, with `https://dashboard.shellui.com`, when deciding whether the parent may pass settings.
 
-| Variable          | Required          | Description                                                                                                                                                                                 |
-| ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FRAME_ANCESTORS` | Yes in production | Space-separated origins allowed to embed the app. Each entry is `'self'` or an `http(s)` origin. A bare `*` is refused. When you omit it, the Content Security Policy allows only `'self'`. |
+| Variable          | Required          | Description                                                                                                                                                                                                                                                                                  |
+| ----------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FRAME_ANCESTORS` | Yes in production | Space-separated origins allowed to embed the app. Each entry is `'self'` or an `http(s)` origin. A bare `*` is refused. When you omit it, the Content Security Policy allows only `'self'`. An `http` IPv6 origin is omitted unless `DEV=1`. An IPv4-mapped IPv6 address is written as IPv4. |
 
 Responses also send `script-src 'self'`, `object-src 'none'`, and `base-uri 'none'`.
 
