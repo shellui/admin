@@ -35,6 +35,16 @@ function httpOrigin(value: string): string | null {
   }
 }
 
+/** Outside dev, an IPv6 parent must use https. */
+function isIpv6HttpOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'http:' && url.hostname.includes(':');
+  } catch {
+    return false;
+  }
+}
+
 function isLoopbackOrigin(origin: string): boolean {
   try {
     const host = new URL(origin).hostname.replace(/^\[|\]$/g, '');
@@ -63,6 +73,7 @@ export function isAllowedParentOrigin(
   if (!origin) return false;
   const normalized = httpOrigin(origin);
   if (!normalized) return false;
+  if (!env.dev && isIpv6HttpOrigin(normalized)) return false;
   if (configuredOrigins(env.extra).includes(normalized)) return true;
   return env.dev && isLoopbackOrigin(normalized);
 }

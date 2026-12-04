@@ -5,13 +5,42 @@ import { normalizeServiceOrigin } from '@/lib/emailServiceUrl';
 import { addParentSettingsListener } from '@/lib/parentSettingsListener';
 import { getTrustedShellSettings } from '@/lib/trustedShellSettings';
 
+type MarketplaceSettings = Settings & { marketplace?: { apiUrl?: string } | null };
+
+function rawMarketplaceApiUrl(settings: Settings | null | undefined): string | null {
+  const raw = (settings as MarketplaceSettings | null | undefined)?.marketplace?.apiUrl;
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
+}
+
 function readMarketplaceApiUrl(settings: Settings | null | undefined): string | null {
-  const fromShell = (settings as (Settings & { marketplace?: { apiUrl?: string } | null }) | null)
-    ?.marketplace;
   return (
-    normalizeServiceOrigin(fromShell?.apiUrl) ??
+    normalizeServiceOrigin(rawMarketplaceApiUrl(settings)) ??
     readDevServiceUrlFromEnv(import.meta.env.VITE_MARKETPLACE_API_URL)
   );
+}
+
+/** The shell sent a marketplace URL that is not absolute http(s), and dev has no fallback. */
+export function isUnusableMarketplaceUrl(settings: Settings | null | undefined): boolean {
+  const raw = rawMarketplaceApiUrl(settings);
+  if (!raw || normalizeServiceOrigin(raw)) return false;
+  return readDevServiceUrlFromEnv(import.meta.env.VITE_MARKETPLACE_API_URL) === null;
+}
+
+export function useShelluiMarketplaceUrlUnusable(): boolean {
+  const [unusable, setUnusable] = useState(() =>
+    isUnusableMarketplaceUrl(getTrustedShellSettings()),
+  );
+
+  useEffect(
+    () =>
+      addParentSettingsListener((message: { payload?: unknown }) => {
+        const settings = (message.payload as { settings?: Settings } | undefined)?.settings;
+        if (settings) setUnusable(isUnusableMarketplaceUrl(settings));
+      }),
+    [],
+  );
+
+  return unusable;
 }
 
 /**

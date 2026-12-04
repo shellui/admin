@@ -10,7 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { useShelluiAccessToken } from '@/hooks/useShelluiAccessToken';
-import { useShelluiMarketplace } from '@/hooks/useShelluiMarketplace';
+import {
+  useShelluiMarketplace,
+  useShelluiMarketplaceUrlUnusable,
+} from '@/hooks/useShelluiMarketplace';
 import {
   fetchMarketplaceCompany,
   MarketplaceApiError,
@@ -66,6 +69,7 @@ export function MarketplacePage() {
   const { t } = useTranslation();
   const accessToken = useShelluiAccessToken();
   const apiUrl = useShelluiMarketplace();
+  const marketplaceUrlUnusable = useShelluiMarketplaceUrlUnusable();
   const [company, setCompany] = useState<MarketplaceCompany | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -136,7 +140,11 @@ export function MarketplacePage() {
         {header}
         <EmptyState
           icon={Store}
-          title={t('marketplaceUnavailable')}
+          title={t(
+            !apiUrl && marketplaceUrlUnusable
+              ? 'marketplaceUrlNotConfigured'
+              : 'marketplaceUnavailable',
+          )}
         />
       </div>
     );
