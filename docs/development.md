@@ -173,11 +173,11 @@ docker run -p 8080:8080 -e FRAME_ANCESTORS="https://dashboard.shellui.com" shell
 
 The image holds no secrets and no region-specific URLs. Identity, email, storage and hosting URLs come from the host shell config at runtime, so the same image works in every region.
 
-| Variable          | Required          | Description                                                                                                                                                                                                                                                     |
-| ----------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FRAME_ANCESTORS` | Yes in production | Space-separated exact origins allowed to embed the app (the dashboard shell of each region). Sets the `frame-ancestors` CSP header. Each entry must be `'self'` or an `http(s)` origin. A bare `*` is refused. When unset, only same-origin framing is allowed. |
+| Variable          | Required          | Description                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FRAME_ANCESTORS` | Yes in production | Space-separated exact origins allowed to embed the app (the dashboard shell of each region). Sets the `frame-ancestors` CSP header. Each entry must be `'self'` or an `http(s)` origin. A bare `*` is refused. When unset, only same-origin framing is allowed. The same http(s) origins are written to `/parent-origins.json`. |
 
-Settings messages (`SHELLUI_SETTINGS`, `SHELLUI_SETTINGS_UPDATED`) are handled only through `addParentSettingsListener` in `src/lib/parentSettingsListener.ts`, which accepts the parent window at the parent origin and nothing else. A spec fails if another file subscribes to them directly.
+Settings messages (`SHELLUI_SETTINGS`, `SHELLUI_SETTINGS_UPDATED`) are handled only through `addParentSettingsListener` in `src/lib/parentSettingsListener.ts`. The parent window is accepted only when its origin is on the allowlist (`https://dashboard.shellui.com`, origins in `VITE_SHELL_PARENT_ORIGINS`, and `/parent-origins.json` when the image writes it). A spec fails if another file subscribes to them directly.
 
 Responses also send `script-src 'self'`, `object-src 'none'`, and `base-uri 'none'`. `frame-ancestors` stays in its own header, set from `FRAME_ANCESTORS` at container start.
 
@@ -185,7 +185,7 @@ Releases are published by `.github/workflows/publish.yml`. It needs the `DOCKERH
 
 ## Custom navigation from the host shell
 
-The host app can inject extra sidebar links via top-level `administration` in config (title + flat `navigation` items). The shell propagates them through SDK settings; this admin app renders them **below Dashboard**. See the Shellui docs page **Administration panel**.
+The host app can inject extra sidebar links via top-level `administration` in config (title + flat `navigation` items). The shell propagates them through SDK settings; this admin app renders them **below Dashboard**. See the Shellui docs page **Administration panel**. A navigation url is shown only when it is an absolute http or https URL, or a path that starts with `/` on an absolute identity URL. Other values are omitted.
 
 Set `safeForAuthToken: true` on an administration item to share the session access token with that iframe. The shell must copy that flag onto `settings.administration.navigation[]`. Without the flag, the iframe still receives theme and language, and `accessToken` is null.
 

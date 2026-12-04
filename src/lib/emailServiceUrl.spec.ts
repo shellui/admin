@@ -10,6 +10,8 @@ describe('resolveEmailServiceUrl', () => {
   it('has no default origin', () => {
     expect(resolveEmailServiceUrl(undefined)).toBeNull();
     expect(resolveEmailServiceUrl('  ')).toBeNull();
+    expect(resolveEmailServiceUrl('//evil.example')).toBeNull();
+    expect(resolveEmailServiceUrl('javascript:alert(1)')).toBeNull();
     expect(resolveEmailServiceUrl('http://localhost:8010/')).toBe('http://localhost:8010');
   });
 });

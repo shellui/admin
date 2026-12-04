@@ -154,6 +154,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
       if (item.openIn === 'external') continue;
       const path = `app/${item.path.replace(/^\/+/, '')}`;
       const embedUrl = resolveAdminAppUrl(item.url, authBackendBaseUrl);
+      if (!embedUrl) continue;
       // Custom admin apps are typically hash-router SPAs (e.g. playground on :4001).
       const hashRouter = embedUrl.includes('#');
       items.push({

@@ -1,5 +1,5 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useShelluiAuthBackendBaseUrl } from '@/hooks/useShelluiAuthBackendBaseUrl';
 
 const sdk = vi.hoisted(() => {
@@ -52,10 +52,15 @@ function emit(
 }
 
 describe('useShelluiAuthBackendBaseUrl', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_SHELL_PARENT_ORIGINS', 'https://shell.example');
+  });
+
   afterEach(() => {
     cleanup();
     sdk.listeners.splice(0, sdk.listeners.length);
     sdk.initialSettings = { authBackendBaseUrl: 'http://identity.example' };
+    vi.unstubAllEnvs();
   });
 
   it('reads the URL from this frame settings and keeps it when a later payload omits it', () => {

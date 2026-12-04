@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import shellui from '@shellui/sdk';
 import i18n from '@/i18n';
 import { appVersionLabel } from '@/lib/appVersion';
+import { snapshotTrustedShellSettings } from '@/lib/trustedShellSettings';
 import { AdminShellLayout } from '@/layouts/AdminShellLayout';
 
 const hooks = vi.hoisted(() => ({
@@ -170,6 +171,32 @@ describe('service Django admin links', () => {
     expect(screen.queryByRole('link', { name: /Django admin/ })).toBeNull();
     expect(sectionHrefs(/^Identity/).at(-1)).toBe('/identity/statistics');
     expect(sectionHrefs(/^Email/).at(-1)).toBe('/email/statistics');
+  });
+
+  it('hides Hosting when the service URL is not an absolute http(s) URL', () => {
+    hooks.hosting = { url: '//evil.example' };
+    renderShell();
+    expect(screen.queryByRole('button', { name: /^Hosting/ })).toBeNull();
+  });
+
+  it('does not render a javascript href for an external nav item', () => {
+    snapshotTrustedShellSettings({
+      authBackendBaseUrl: 'https://id.example',
+      administration: {
+        title: 'Applications',
+        navigation: [
+          { label: 'Bad', path: 'bad', url: 'javascript:alert(1)', openIn: 'external' },
+          { label: 'Files', path: 'files', url: 'https://files.example/', openIn: 'external' },
+        ],
+      },
+    });
+    renderShell();
+    const hrefs = [...document.querySelectorAll('a')].map(
+      (link) => link.getAttribute('href') ?? '',
+    );
+    expect(screen.queryByRole('link', { name: /Bad/ })).toBeNull();
+    expect(hrefs).not.toContain('javascript:alert(1)');
+    expect(hrefs).toContain('https://files.example/');
   });
 
   it('hides Email Django admin when the Email section is off', () => {

@@ -9,9 +9,12 @@ export type { SettingsEmail };
  * from the shell, Admin has no email service and hides Email.
  */
 
+/** Absolute http(s) origin without a trailing slash. Anything else is unusable. */
 export function normalizeServiceOrigin(raw: string | null | undefined): string | null {
-  if (typeof raw !== 'string' || !raw.trim()) return null;
-  return raw.trim().replace(/\/+$/, '');
+  if (typeof raw !== 'string') return null;
+  const normalized = raw.trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(normalized)) return null;
+  return normalized;
 }
 
 /** Email-service origin without trailing slash, or `null` when none is configured. */

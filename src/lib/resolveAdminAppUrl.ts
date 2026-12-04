@@ -1,19 +1,18 @@
-/** First-version fallback when a nav item has no url yet. */
-export const DEFAULT_CUSTOM_APP_URL = 'https://playground.shellui.com';
+const HTTP_URL = /^https?:\/\//i;
 
 /**
- * Resolve an administration nav URL: absolute stays as-is; paths starting with `/`
- * are joined to the identity backend base URL.
+ * Absolute http(s) URL, or a single-slash path joined to an absolute http(s)
+ * identity base. Anything else is left out of navigation.
  */
 export function resolveAdminAppUrl(
   rawUrl: string | undefined,
   authBackendBaseUrl: string | null,
-): string {
+): string | null {
   const url = rawUrl?.trim();
-  if (!url) return DEFAULT_CUSTOM_APP_URL;
-  if (/^https?:\/\//i.test(url)) return url;
-  if (url.startsWith('/') && authBackendBaseUrl) {
-    return `${authBackendBaseUrl.replace(/\/+$/, '')}${url}`;
-  }
-  return url;
+  if (!url) return null;
+  if (HTTP_URL.test(url)) return url;
+  if (!url.startsWith('/') || url.startsWith('//')) return null;
+  const base = authBackendBaseUrl?.trim().replace(/\/+$/, '') ?? '';
+  if (!HTTP_URL.test(base)) return null;
+  return `${base}${url}`;
 }

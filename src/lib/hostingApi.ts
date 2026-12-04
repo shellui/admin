@@ -1,12 +1,13 @@
+import { isHostingAdminEnabled, useShelluiHosting } from '@/hooks/useShelluiHosting';
+import { normalizeServiceOrigin } from '@/lib/emailServiceUrl';
+import { requireAbsoluteServiceUrl } from '@/lib/serviceAuthFetch';
 import { bearerFetch } from './shellAccessToken';
-import { useShelluiHosting, isHostingAdminEnabled } from '@/hooks/useShelluiHosting';
 
 /** hosting-service base URL from host `hosting.url` (via SDK). */
 export function useHostingBaseUrl(): string | null {
   const hosting = useShelluiHosting();
   if (!isHostingAdminEnabled(hosting)) return null;
-  const url = hosting?.url?.trim().replace(/\/+$/, '') || null;
-  return url;
+  return normalizeServiceOrigin(hosting?.url);
 }
 
 export type HostingAccess = {
@@ -71,14 +72,19 @@ function parseErrorMessage(body: unknown, fallback: string): string {
   return fallback;
 }
 
-async function hostingFetch<T>(
+function hostingServiceUrl(hostingBaseUrl: string, path: string): string {
+  const base = requireAbsoluteServiceUrl(hostingBaseUrl);
+  const suffix = path.startsWith('/') ? path : `/${path}`;
+  return `${base}/hosting/v1${suffix}`;
+}
+
+export async function hostingFetch<T>(
   hostingBaseUrl: string,
   accessToken: string,
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const base = hostingBaseUrl.replace(/\/+$/, '');
-  const url = `${base}/hosting/v1${path.startsWith('/') ? path : `/${path}`}`;
+  const url = hostingServiceUrl(hostingBaseUrl, path);
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
   if (!headers.has('Content-Type') && init.body) {
@@ -165,8 +171,7 @@ export async function deleteHostingApp(
   accessToken: string,
   appRef: string,
 ): Promise<void> {
-  const base = hostingBaseUrl.replace(/\/+$/, '');
-  const url = `${base}/hosting/v1/apps/${encodeURIComponent(appRef)}`;
+  const url = hostingServiceUrl(hostingBaseUrl, `/apps/${encodeURIComponent(appRef)}`);
   const response = await bearerFetch(
     url,
     {

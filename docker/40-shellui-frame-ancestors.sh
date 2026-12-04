@@ -3,9 +3,12 @@
 # FRAME_ANCESTORS lists the exact origins allowed to embed this app,
 # separated by spaces (for example "https://dashboard.shellui.com").
 # Each entry must be 'self' or an http(s) origin. A bare * is refused.
+# Exact http(s) origins are also written for the app parent allowlist.
+# A one-label wildcard stays in the header only. The app matches exact origins.
 set -euf
 
-OUT=/etc/nginx/snippets/frame-ancestors.conf
+OUT="${FRAME_ANCESTORS_CONF:-/etc/nginx/snippets/frame-ancestors.conf}"
+ORIGINS_JSON="${PARENT_ORIGINS_JSON:-/usr/share/nginx/html/parent-origins.json}"
 ORIGIN_RE='^https?://(\*\.)?[A-Za-z0-9.-]+(:[0-9]+)?$'
 
 ancestors="${FRAME_ANCESTORS:-}"
@@ -15,6 +18,8 @@ if [ -z "$ancestors" ]; then
 fi
 
 policy=""
+json='['
+sep=''
 for entry in $ancestors; do
   entry="${entry%/}"
   if [ "$entry" != "'self'" ] && ! printf '%s' "$entry" | grep -Eq "$ORIGIN_RE"; then
@@ -22,6 +27,11 @@ for entry in $ancestors; do
     exit 1
   fi
   policy="$policy $entry"
+  if [ "$entry" != "'self'" ] && ! printf '%s' "$entry" | grep -q '[*]'; then
+    json="$json$sep\"$entry\""
+    sep=','
+  fi
 done
 
 printf 'add_header Content-Security-Policy "frame-ancestors%s" always;\n' "$policy" > "$OUT"
+printf '%s]\n' "$json" > "$ORIGINS_JSON"

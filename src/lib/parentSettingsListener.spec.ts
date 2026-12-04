@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sdk = vi.hoisted(() => ({
   listeners: [] as { type: string; fn: (message: unknown, event: unknown) => void }[],
@@ -19,17 +19,25 @@ vi.mock('@shellui/sdk', () => ({
   resolveParentTargetOrigin: () => sdk.origin,
 }));
 
+import { isEmbeddedInShell } from './embed';
+import { readExplicitAuthBackendBaseUrl } from './backendUrl';
 import { addParentSettingsListener } from './parentSettingsListener';
+import { getTrustedShellSettings, snapshotTrustedShellSettings } from './trustedShellSettings';
 
-function emit(type: string, event: unknown) {
+function emit(type: string, event: unknown, payload: unknown = {}) {
   for (const entry of [...sdk.listeners]) {
-    if (entry.type === type) entry.fn({ type, payload: {} }, event);
+    if (entry.type === type) entry.fn({ type, payload }, event);
   }
 }
+
+beforeEach(() => {
+  vi.stubEnv('VITE_SHELL_PARENT_ORIGINS', 'https://shell.example');
+});
 
 afterEach(() => {
   sdk.listeners.splice(0);
   sdk.origin = 'https://shell.example';
+  vi.unstubAllEnvs();
 });
 
 describe('addParentSettingsListener', () => {
@@ -65,6 +73,50 @@ describe('addParentSettingsListener', () => {
     emit('SHELLUI_SETTINGS', { source: window.parent, origin: 'https://shell.example' });
     emit('SHELLUI_SETTINGS', { source: window.parent, origin: 'null' });
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('leaves the token and service URLs unchanged when the parent origin is not on the allowlist', () => {
+    const topDescriptor = Object.getOwnPropertyDescriptor(window, 'top');
+    Object.defineProperty(window, 'top', {
+      configurable: true,
+      get: () => ({}) as Window,
+    });
+    expect(isEmbeddedInShell()).toBe(true);
+
+    const trusted = {
+      accessToken: 'real-token',
+      authBackendBaseUrl: 'https://identity.example',
+      storage: { url: 'https://storage.example', filesUrl: 'https://files.example' },
+      hosting: { url: 'https://hosting.example' },
+      email: { url: 'https://email.example' },
+      marketplace: { apiUrl: 'https://marketplace.example' },
+      aiService: { url: 'https://ai.example' },
+    };
+    snapshotTrustedShellSettings(trusted);
+    sdk.origin = 'https://evil.example';
+    const handler = vi.fn();
+    addParentSettingsListener(handler);
+    emit(
+      'SHELLUI_SETTINGS',
+      { source: window.parent, origin: 'https://evil.example' },
+      {
+        settings: {
+          accessToken: 'attacker-token',
+          authBackendBaseUrl: 'https://evil.example',
+          storage: { url: 'https://evil.example/storage', filesUrl: 'https://evil.example/files' },
+          hosting: { url: 'https://evil.example/hosting' },
+          email: { url: 'https://evil.example/email' },
+          marketplace: { apiUrl: 'https://evil.example/market' },
+          aiService: { url: 'https://evil.example/ai' },
+        },
+      },
+    );
+
+    expect(handler).not.toHaveBeenCalled();
+    expect(getTrustedShellSettings()).toEqual(trusted);
+    expect(readExplicitAuthBackendBaseUrl()).toBe('https://identity.example');
+
+    if (topDescriptor) Object.defineProperty(window, 'top', topDescriptor);
   });
 });
 
