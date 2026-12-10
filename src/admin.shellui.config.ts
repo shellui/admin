@@ -74,16 +74,6 @@ export const adminShellUiConfig: AdminShellUIConfig = {
       ],
     },
     {
-      title: { en: 'Dashboard events', fr: 'Événements du tableau de bord' },
-      items: [
-        {
-          label: { en: 'Dashboard emails', fr: 'E-mails du tableau de bord' },
-          path: 'saas/webhooks',
-          url: '#/saas/webhooks',
-        },
-      ],
-    },
-    {
       title: { en: 'Email', fr: 'E-mail' },
       items: [
         {

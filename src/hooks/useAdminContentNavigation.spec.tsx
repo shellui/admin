@@ -28,6 +28,11 @@ vi.mock('@/hooks/useShelluiAdministration', () => ({
         url: 'https://notes.example/',
       },
       {
+        label: 'Dashboard emails',
+        path: 'emails',
+        url: 'https://dashboard.example/app/emails',
+      },
+      {
         label: 'Django',
         path: 'django-admin',
         url: '/admin/',
@@ -43,6 +48,11 @@ vi.mock('@/hooks/useShelluiStorage', () => ({
     url: 'https://storage.example',
     filesUrl: 'https://files.example/',
   }),
+}));
+
+vi.mock('@/lib/parentOrigin', () => ({
+  expectedParentOrigin: () => 'https://dashboard.example',
+  isParentShellSettingsMessage: () => false,
 }));
 
 vi.mock('@/hooks/useShelluiHosting', () => ({
@@ -115,6 +125,10 @@ describe('useAdminContentNavigation frame auth rules', () => {
     });
     expect(byUrl['https://billing.example/']).toMatchObject({ safeForAuthToken: true });
     expect(byUrl['https://notes.example/']).toMatchObject({ safeForAuthToken: false });
+    const shellPage = rules.find((rule) =>
+      rule.url.startsWith('https://dashboard.example/app/emails'),
+    );
+    expect(shellPage).toMatchObject({ safeForAuthToken: true });
     expect(rules.some((rule) => rule.url.includes('/admin/'))).toBe(false);
   });
 });

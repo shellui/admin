@@ -8,12 +8,12 @@ import {
   listConfiguredWebhookServices,
   resolveWebhookServiceBaseUrl,
   type WebhookServiceDefinition,
-  type RuleServiceKey,
+  type WebhookServiceKey,
 } from '@/lib/webhookServices';
 
 export function useWebhookServices(): {
   services: WebhookServiceDefinition[];
-  getBaseUrl: (key: RuleServiceKey) => string | null;
+  getBaseUrl: (key: WebhookServiceKey) => string | null;
 } {
   const identityBaseUrl = useShelluiAuthBackendBaseUrl();
   const hosting = useShelluiHosting();
@@ -33,7 +33,7 @@ export function useWebhookServices(): {
   const services = useMemo(() => listConfiguredWebhookServices(options), [options]);
 
   const getBaseUrl = useMemo(
-    () => (key: RuleServiceKey) => resolveWebhookServiceBaseUrl(key, options),
+    () => (key: WebhookServiceKey) => resolveWebhookServiceBaseUrl(key, options),
     [options],
   );
 

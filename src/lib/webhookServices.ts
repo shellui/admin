@@ -8,12 +8,6 @@ import {
 
 export type WebhookServiceKey = 'identity' | 'hosting' | 'storage' | 'email';
 
-/**
- * Services whose events can send email. The Dashboard (`saas`) declares its events to the
- * email service and has no webhook API, so it has email rules only.
- */
-export type RuleServiceKey = WebhookServiceKey | 'saas';
-
 export const WEBHOOK_SERVICE_KEYS: WebhookServiceKey[] = [
   'identity',
   'hosting',
@@ -27,49 +21,34 @@ export function isWebhookServiceKey(value: string): value is WebhookServiceKey {
   return value === 'identity' || value === 'hosting' || value === 'storage' || value === 'email';
 }
 
-export function isRuleServiceKey(value: string): value is RuleServiceKey {
-  return isWebhookServiceKey(value) || value === 'saas';
-}
-
-/** True when the service has no webhook API, so its page lists email rules only. */
-export function isEmailOnlyService(key: RuleServiceKey): key is 'saas' {
-  return key === 'saas';
-}
-
 export type WebhookServiceDefinition = {
-  key: RuleServiceKey;
+  key: WebhookServiceKey;
   labelKey:
-    | 'webhooksServiceSaas'
     | 'webhooksServiceIdentity'
     | 'webhooksServiceHosting'
     | 'webhooksServiceStorage'
     | 'webhooksServiceEmail';
   badgeKey:
-    | 'webhooksBadgeSaas'
     | 'webhooksBadgeIdentity'
     | 'webhooksBadgeHosting'
     | 'webhooksBadgeStorage'
     | 'webhooksBadgeEmail';
   pageTitleKey:
-    | 'webhooksPageTitleSaas'
     | 'webhooksPageTitleIdentity'
     | 'webhooksPageTitleHosting'
     | 'webhooksPageTitleStorage'
     | 'webhooksPageTitleEmail';
   deliveriesPageTitleKey:
-    | 'webhooksDeliveriesPageTitleSaas'
     | 'webhooksDeliveriesPageTitleIdentity'
     | 'webhooksDeliveriesPageTitleHosting'
     | 'webhooksDeliveriesPageTitleStorage'
     | 'webhooksDeliveriesPageTitleEmail';
   descriptionKey:
-    | 'webhooksPageDescriptionSaas'
     | 'webhooksPageDescriptionIdentity'
     | 'webhooksPageDescriptionHosting'
     | 'webhooksPageDescriptionStorage'
     | 'webhooksPageDescriptionEmail';
   eventScopeKey:
-    | 'webhooksEventScopeSaas'
     | 'webhooksEventScopeIdentity'
     | 'webhooksEventScopeHosting'
     | 'webhooksEventScopeStorage'
@@ -83,7 +62,7 @@ function normalizeServiceUrl(raw: string | null | undefined): string | null {
 }
 
 export function resolveWebhookServiceBaseUrl(
-  key: RuleServiceKey,
+  key: WebhookServiceKey,
   options: {
     identityBaseUrl?: string | null;
     hosting?: SettingsHosting | null;
@@ -103,7 +82,6 @@ export function resolveWebhookServiceBaseUrl(
       if (!isEmailAdminEnabled(options.email ?? null)) return null;
       return resolveEmailServiceUrl(options.email?.url);
     default:
-      // The Dashboard has no webhook API.
       return null;
   }
 }

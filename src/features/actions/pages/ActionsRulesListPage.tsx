@@ -53,7 +53,6 @@ import { askShelluiConfirm } from '@/lib/shelluiConfirm';
 import { mergeServiceRules, type MergedServiceRule } from '@/lib/serviceRules';
 import type { EmailRule, EmailTemplateRow } from '@/lib/emailTypes';
 import { SHELLUI_N8N_WEBHOOK_DOCS_URL } from '@/lib/webhookDocsUrls';
-import { isEmailOnlyService } from '@/lib/webhookServices';
 import {
   emailRuleEditPath,
   emailRuleNewPath,
@@ -67,7 +66,6 @@ export function ActionsRulesListPage() {
   const navigate = useNavigate();
   const isOwner = Boolean(accessToken && getIsCompanyOwnerFromJwt(accessToken));
   const { service, serviceConfigured } = useWebhookPageMeta();
-  const emailOnly = isEmailOnlyService(service.key);
   const { api } = useActionsApi(accessToken, service.key);
   const { api: emailApi, canManage: canManageEmail } = useEmailApi(accessToken);
   const [webhooks, setWebhooks] = useState<ActionRule[]>([]);
@@ -346,38 +344,30 @@ export function ActionsRulesListPage() {
       <PageHeader
         title={t(service.pageTitleKey)}
         service={t(service.badgeKey)}
-        description={
-          emailOnly
-            ? t(service.descriptionKey)
-            : t('actionsListDescription', { service: t(service.labelKey) })
-        }
+        description={t('actionsListDescription', { service: t(service.labelKey) })}
         actions={canCreateWebhook || canCreateEmail ? createButtons : undefined}
       />
 
       <ActionsSubNav
         rulesCount={loading ? undefined : merged.length}
         aside={
-          emailOnly ? undefined : (
-            <a
-              href={SHELLUI_N8N_WEBHOOK_DOCS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[13px] text-muted-foreground no-underline hover:text-foreground"
-            >
-              {t('webhooksN8nDocLink')}
-              <ExternalLink
-                className="size-3.5"
-                aria-hidden
-              />
-              <span className="sr-only">{t('navOpensExternally')}</span>
-            </a>
-          )
+          <a
+            href={SHELLUI_N8N_WEBHOOK_DOCS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[13px] text-muted-foreground no-underline hover:text-foreground"
+          >
+            {t('webhooksN8nDocLink')}
+            <ExternalLink
+              className="size-3.5"
+              aria-hidden
+            />
+            <span className="sr-only">{t('navOpensExternally')}</span>
+          </a>
         }
       />
 
-      {!serviceConfigured && !emailOnly ? (
-        <WebhookServiceUnavailable serviceKey={service.key} />
-      ) : null}
+      {!serviceConfigured ? <WebhookServiceUnavailable serviceKey={service.key} /> : null}
 
       {!accessToken ? (
         <Alert variant="info">
