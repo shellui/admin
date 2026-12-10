@@ -21,18 +21,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
-## [Unreleased]
+## [0.12.0] - 2026-12-10
 
 ### 🚨 Changed
 
 - **Administration items:** An administration item whose URL has the exact origin of the shell that embeds the admin receives the access token, as if it set `safeForAuthToken`. The dashboard emails page served by the dashboard uses it. Other origins still need `safeForAuthToken`.
-
-### 🗑 Removed
-
-- **Dashboard emails:** The Dashboard section under Email and webhooks is removed. The dashboard serves its own emails page, framed through `administration.navigation`.
+- **Service and navigation URLs:** Every service URL used for bearer calls, and every administration navigation URL, must be an absolute `http(s)` URL, or a single slash path joined to an absolute `http(s)` identity base. Any other URL is left out. The fallback to `https://playground.shellui.com` for an administration item with no URL is gone.
 
 ### 🔒 Security
 
+- **Parent allowlist:** The admin starts its shell integration only when the origin of the embedding parent is on the allowlist: the built-in `https://dashboard.shellui.com`, plus the origins in `VITE_SHELL_PARENT_ORIGINS` at build time and in `/parent-origins.json`, which the Docker image writes from `FRAME_ANCESTORS`. Any other parent gets the standalone notice and no settings. The GitHub Pages build has no `/parent-origins.json`, so there only the dashboard and the build time origins count.
 - **Playground parents:** The GitHub Pages build of admin.shellui.com allows `https://playground.shellui.com` and `https://playground-preview.shellui.com` to embed the admin, next to the built-in `https://dashboard.shellui.com`. Both playground hosts set `backend.adminUrl` to `https://admin.shellui.com`. The Build step of the Pages workflow sets `VITE_SHELL_PARENT_ORIGINS`.
 - **Frame ancestors:** Outside dev, the Docker entrypoint omits every `http` origin from `FRAME_ANCESTORS` and `/parent-origins.json`. Set `DEV=1` to keep `http` origins. The parent allowlist rejects every `http` origin outside dev. An IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) is written and matched as IPv4. A mapped address that is not valid IPv4 is omitted.
 
