@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  emailRuleEditPath,
+  emailRuleNewPath,
   isWebhookCreatePath,
   isWebhooksDeliveriesSectionPath,
   isWebhooksRulesSectionPath,
@@ -79,5 +81,13 @@ describe('webhookRoutePaths', () => {
     expect(isWebhooksRulesSectionPath('/hosting/webhooks/new')).toBe(true);
     expect(isWebhooksDeliveriesSectionPath('/hosting/webhooks/deliveries')).toBe(true);
     expect(isWebhooksRulesSectionPath('/hosting/webhooks/deliveries')).toBe(false);
+  });
+
+  it('routes the Dashboard events under saas, with email rules only', () => {
+    expect(webhookRulesListPath('saas')).toBe('/saas/webhooks');
+    expect(emailRuleNewPath('saas')).toBe('/saas/webhooks/email/new');
+    expect(emailRuleEditPath('saas', 4)).toBe('/saas/webhooks/email/4');
+    expect(resolveWebhookServiceFromPathname('/saas/webhooks/email/4')).toBe('saas');
+    expect(isWebhooksRulesSectionPath('/saas/webhooks/email/new')).toBe(true);
   });
 });

@@ -418,6 +418,7 @@ const resources = {
       navWebhooks: 'Webhooks',
       navEmailAndWebhooks: 'Email and webhooks',
       navEmailGroup: 'Email',
+      navDashboardGroup: 'Dashboard events',
       navEmailTemplates: 'Templates',
       navEmailProvider: 'Provider',
       navEmailLinkHosts: 'Allowed link hosts',
@@ -1401,6 +1402,15 @@ const resources = {
       webhooksEventScopeEmail: 'email',
       webhooksServiceNotConfiguredEmail:
         'Email is not configured. Set email.url in shellui.config.json to manage email-service webhooks.',
+      webhooksPageTitleSaas: 'Dashboard email and webhooks',
+      webhooksDeliveriesPageTitleSaas: 'Dashboard webhook delivery logs',
+      webhooksServiceSaas: 'Dashboard',
+      webhooksBadgeSaas: 'dashboard-email',
+      webhooksPageDescriptionSaas:
+        'Choose the email each dashboard event sends, such as the invitation to join a project. The dashboard declares its events to the email service, and the emails go out from the dashboard company. There are no webhooks for these events yet.',
+      webhooksEventScopeSaas: 'dashboard',
+      webhooksServiceNotConfiguredSaas:
+        'Email is not configured. Set email.url in shellui.config.json to manage dashboard emails.',
       eventsTitleEmail: 'Email log events',
       eventsBadgeEmail: 'shellui-email',
       eventsDescriptionEmail:
@@ -2657,6 +2667,7 @@ const resources = {
       navWebhooks: 'Webhooks',
       navEmailAndWebhooks: 'E-mail et webhooks',
       navEmailGroup: 'E-mail',
+      navDashboardGroup: 'Événements du tableau de bord',
       navEmailTemplates: 'Modèles',
       navEmailProvider: 'Fournisseur',
       navEmailLinkHosts: 'Hôtes autorisés',
@@ -3661,6 +3672,15 @@ const resources = {
       webhooksEventScopeEmail: 'e-mail',
       webhooksServiceNotConfiguredEmail:
         'E-mail non configuré. Définissez email.url dans shellui.config.json pour gérer les webhooks du service e-mail.',
+      webhooksPageTitleSaas: 'E-mail et webhooks du tableau de bord',
+      webhooksDeliveriesPageTitleSaas: 'Journaux de livraison webhook du tableau de bord',
+      webhooksServiceSaas: 'Tableau de bord',
+      webhooksBadgeSaas: 'dashboard-email',
+      webhooksPageDescriptionSaas:
+        'Choisissez l’e-mail envoyé par chaque événement du tableau de bord, comme l’invitation à rejoindre un projet. Le tableau de bord déclare ses événements au service e-mail, et les e-mails partent de l’entreprise du tableau de bord. Ces événements n’ont pas encore de webhooks.',
+      webhooksEventScopeSaas: 'tableau de bord',
+      webhooksServiceNotConfiguredSaas:
+        'E-mail non configuré. Définissez email.url dans shellui.config.json pour gérer les e-mails du tableau de bord.',
       eventsTitleEmail: 'Journal des événements E-mail',
       eventsBadgeEmail: 'shellui-email',
       eventsDescriptionEmail:

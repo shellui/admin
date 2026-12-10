@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   actionsApiUnavailableMessage,
+  isEmailOnlyService,
+  isRuleServiceKey,
+  isWebhookServiceKey,
   listConfiguredWebhookServices,
   resolveWebhookServiceBaseUrl,
 } from '@/lib/webhookServices';
@@ -40,5 +43,20 @@ describe('webhookServices', () => {
     expect(actionsApiUnavailableMessage('identity')).toContain('identity');
     expect(actionsApiUnavailableMessage('hosting')).toContain('hosting');
     expect(actionsApiUnavailableMessage('storage')).toContain('storage');
+  });
+
+  it('treats the Dashboard as an email-only service without a webhook API', () => {
+    expect(isRuleServiceKey('saas')).toBe(true);
+    expect(isWebhookServiceKey('saas')).toBe(false);
+    expect(isEmailOnlyService('saas')).toBe(true);
+    expect(isEmailOnlyService('identity')).toBe(false);
+    expect(
+      resolveWebhookServiceBaseUrl('saas', { identityBaseUrl: 'https://id.example.com' }),
+    ).toBe(null);
+    expect(
+      listConfiguredWebhookServices({ identityBaseUrl: 'https://id.example.com' }).map(
+        (service) => service.key,
+      ),
+    ).toEqual(['identity']);
   });
 });

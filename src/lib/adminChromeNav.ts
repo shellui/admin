@@ -24,6 +24,12 @@ export function isStandaloneEmailGroupTitle(title: string): boolean {
   return normalized === 'email' || normalized === 'e-mail';
 }
 
+/** Dashboard events group: email rules for the events the dashboard declares. */
+export function isDashboardEventsGroupTitle(title: string): boolean {
+  const normalized = title.trim().toLowerCase();
+  return normalized === 'dashboard events' || normalized === 'événements du tableau de bord';
+}
+
 /** Standalone AI group title (dynamic section uses i18n `navAiGroup`). */
 export function isStandaloneAiGroupTitle(title: string): boolean {
   const normalized = title.trim().toLowerCase();
