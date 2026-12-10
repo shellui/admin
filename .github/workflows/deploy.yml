@@ -61,6 +61,10 @@ jobs:
 
       - name: Build
         working-directory: admin
+        env:
+          # Shell origins allowed to embed admin.shellui.com, besides the built-in
+          # https://dashboard.shellui.com. GitHub Pages has no /parent-origins.json.
+          VITE_SHELL_PARENT_ORIGINS: https://playground.shellui.com https://playground-preview.shellui.com
         run: pnpm build
 
       - name: Upload artifact
