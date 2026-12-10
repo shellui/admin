@@ -26,7 +26,6 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 ### ✨ Feature
 
 - **Dashboard email and webhooks:** A new sidebar group, Dashboard events, holds an Email and webhooks page at `#/saas/webhooks`. It lists, creates and edits the email rules for the events the Dashboard declares to email-service (starting with a project member invite). It reuses the shared rules list and email rule form with an email-only `saas` service key. The Dashboard has no webhook API, so the page shows no webhook rule button, no webhook notice and no delivery logs. The group shows when the email admin is enabled.
-- **Dashboard emails label:** The Dashboard events sidebar item and its page title now read "Dashboard emails" ("E-mails du tableau de bord" in French). The other services keep "Email and webhooks".
 
 ### 🔒 Security
 

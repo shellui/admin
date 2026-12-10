@@ -1402,7 +1402,7 @@ const resources = {
       webhooksEventScopeEmail: 'email',
       webhooksServiceNotConfiguredEmail:
         'Email is not configured. Set email.url in shellui.config.json to manage email-service webhooks.',
-      webhooksPageTitleSaas: 'Dashboard emails',
+      webhooksPageTitleSaas: 'Dashboard email and webhooks',
       webhooksDeliveriesPageTitleSaas: 'Dashboard webhook delivery logs',
       webhooksServiceSaas: 'Dashboard',
       webhooksBadgeSaas: 'dashboard-email',
@@ -3672,7 +3672,7 @@ const resources = {
       webhooksEventScopeEmail: 'e-mail',
       webhooksServiceNotConfiguredEmail:
         'E-mail non configuré. Définissez email.url dans shellui.config.json pour gérer les webhooks du service e-mail.',
-      webhooksPageTitleSaas: 'E-mails du tableau de bord',
+      webhooksPageTitleSaas: 'E-mail et webhooks du tableau de bord',
       webhooksDeliveriesPageTitleSaas: 'Journaux de livraison webhook du tableau de bord',
       webhooksServiceSaas: 'Tableau de bord',
       webhooksBadgeSaas: 'dashboard-email',

@@ -90,7 +90,7 @@ describe('ActionsRulesListPage for the Dashboard events', () => {
     renderPage();
     expect((await screen.findAllByText('saas.project.member_invited')).length).toBeGreaterThan(0);
     expect(fetchRules).toHaveBeenCalledWith('saas');
-    expect(screen.getByRole('heading', { name: 'Dashboard emails' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Dashboard email and webhooks/ })).toBeTruthy();
     // No webhook API: no webhook rule button, no delivery log tab, no "not configured" notice.
     expect(screen.getByRole('link', { name: 'Create email rule' })).toBeTruthy();
     expect(screen.queryByText('Create webhook rule')).toBeNull();
@@ -103,7 +103,9 @@ describe('ActionsRulesListPage for the Dashboard events', () => {
     emailApi.fetchTemplates.mockResolvedValue([]);
     fetchRules.mockResolvedValue([]);
     renderPage();
-    expect(await screen.findByRole('heading', { name: 'E-mails du tableau de bord' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: /E-mail et webhooks du tableau de bord/ }),
+    ).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Journaux de livraison/ })).toBeNull();
   });
 });
