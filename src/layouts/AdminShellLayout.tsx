@@ -62,6 +62,7 @@ import type { AdminEmbedNavItem } from '@/hooks/useAdminContentNavigation';
 import {
   getAdminHashPath,
   isStandaloneAiGroupTitle,
+  isDashboardEventsGroupTitle,
   isStandaloneEmailGroupTitle,
   orderAdminSidebarSections,
   readSidebarCollapsed,
@@ -139,6 +140,7 @@ const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
   'hosting/webhooks': SendHorizonal,
   'storage/webhooks': SendHorizonal,
   'email/webhooks': SendHorizonal,
+  'saas/webhooks': SendHorizonal,
   'email/templates': Mail,
   'email/broadcasts': Megaphone,
   'email/newsletters': Newspaper,
@@ -1146,6 +1148,11 @@ export function AdminShellLayout() {
             subtitle: isDeveloperMode ? aiUrl : null,
             items: group.items,
           };
+        }
+        if (isDashboardEventsGroupTitle(group.title)) {
+          // The email rules live in the email service, so the group needs it.
+          if (!isEmailAdminEnabled(emailSettings)) return null;
+          return { ...group, title: t('navDashboardGroup'), subtitle: null, items: group.items };
         }
         if (isStandaloneEmailGroupTitle(group.title)) {
           if (!isEmailAdminEnabled(emailSettings)) return null;

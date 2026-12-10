@@ -114,6 +114,14 @@ const emailWebhookRoutes = [
   { path: 'email/webhooks', element: <ActionsRulesListPage /> },
 ];
 
+// The Dashboard declares its events to the email service and has no webhook API:
+// email rules only, so no webhook editor and no delivery log.
+const saasEmailRoutes = [
+  { path: 'saas/webhooks/email/new', element: <EmailRuleFormPage /> },
+  { path: 'saas/webhooks/email/:emailRuleId', element: <EmailRuleFormPage /> },
+  { path: 'saas/webhooks', element: <ActionsRulesListPage /> },
+] as const;
+
 const storageWebhookRoutes = [
   { path: 'storage/webhooks/deliveries/:deliveryId', element: <ActionsDeliveryDetailPage /> },
   { path: 'storage/webhooks/deliveries', element: <ActionsDeliveriesListPage /> },
@@ -160,6 +168,7 @@ export const router = createHashRouter([
           ...hostingWebhookRoutes,
           ...storageWebhookRoutes,
           ...emailWebhookRoutes,
+          ...saasEmailRoutes,
           {
             path: 'webhooks/*',
             element: <LegacyWebhooksCatchAll />,

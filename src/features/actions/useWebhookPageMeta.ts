@@ -11,10 +11,20 @@ import {
   listConfiguredWebhookServices,
   resolveWebhookServiceBaseUrl,
   type WebhookServiceDefinition,
+  type RuleServiceKey,
   type WebhookServiceKey,
 } from '@/lib/webhookServices';
 
-const STATIC_DEFS: Record<WebhookServiceKey, Omit<WebhookServiceDefinition, 'baseUrl'>> = {
+const STATIC_DEFS: Record<RuleServiceKey, Omit<WebhookServiceDefinition, 'baseUrl'>> = {
+  saas: {
+    key: 'saas',
+    labelKey: 'webhooksServiceSaas',
+    badgeKey: 'webhooksBadgeSaas',
+    pageTitleKey: 'webhooksPageTitleSaas',
+    deliveriesPageTitleKey: 'webhooksDeliveriesPageTitleSaas',
+    descriptionKey: 'webhooksPageDescriptionSaas',
+    eventScopeKey: 'webhooksEventScopeSaas',
+  },
   identity: {
     key: 'identity',
     labelKey: 'webhooksServiceIdentity',

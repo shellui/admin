@@ -3,11 +3,11 @@ import { createActionsApiClient } from '@/lib/actionsApi';
 import { getCompanyIdFromJwt } from '@/lib/jwtCompany';
 import type { ActionsApiClient } from '@/features/actions/types';
 import { useWebhookServices } from '@/features/actions/useWebhookServices';
-import type { WebhookServiceKey } from '@/lib/webhookServices';
+import { isEmailOnlyService, type RuleServiceKey } from '@/lib/webhookServices';
 
 export function useActionsApi(
   accessToken: string | null,
-  serviceKey: WebhookServiceKey,
+  serviceKey: RuleServiceKey,
 ): {
   api: ActionsApiClient | null;
   companyId: number | null;
@@ -18,7 +18,8 @@ export function useActionsApi(
   const baseUrl = getBaseUrl(serviceKey);
 
   const api = useMemo(() => {
-    if (!accessToken || companyId == null || !baseUrl) return null;
+    if (!accessToken || companyId == null || !baseUrl || isEmailOnlyService(serviceKey))
+      return null;
     return createActionsApiClient(baseUrl, accessToken, companyId, serviceKey);
   }, [accessToken, baseUrl, companyId, serviceKey]);
 
