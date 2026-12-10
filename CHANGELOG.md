@@ -23,10 +23,6 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ## [Unreleased]
 
-### ✨ Feature
-
-- **Dashboard email and webhooks:** A new sidebar group, Dashboard events, holds an Email and webhooks page at `#/saas/webhooks`. It lists, creates and edits the email rules for the events the Dashboard declares to email-service (starting with a project member invite). It reuses the shared rules list and email rule form with an email-only `saas` service key. The Dashboard has no webhook API, so the page shows no webhook rule button, no webhook notice and no delivery logs. The group shows when the email admin is enabled.
-
 ### 🔒 Security
 
 - **Frame ancestors:** Outside dev, the Docker entrypoint omits every `http` origin from `FRAME_ANCESTORS` and `/parent-origins.json`. Set `DEV=1` to keep `http` origins. The parent allowlist rejects every `http` origin outside dev. An IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) is written and matched as IPv4. A mapped address that is not valid IPv4 is omitted.

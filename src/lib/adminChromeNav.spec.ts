@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   getAdminHashPath,
-  isDashboardEventsGroupTitle,
   orderAdminSidebarSections,
   readSidebarCollapsed,
   writeSidebarCollapsed,
@@ -85,14 +84,5 @@ describe('sidebar collapsed persistence', () => {
     expect(readSidebarCollapsed()).toBe(true);
     writeSidebarCollapsed(false);
     expect(readSidebarCollapsed()).toBe(false);
-  });
-});
-
-describe('Dashboard events group', () => {
-  it('matches its English and French titles only', () => {
-    expect(isDashboardEventsGroupTitle('Dashboard events')).toBe(true);
-    expect(isDashboardEventsGroupTitle('Événements du tableau de bord')).toBe(true);
-    expect(isDashboardEventsGroupTitle('Dashboard')).toBe(false);
-    expect(isDashboardEventsGroupTitle('Email')).toBe(false);
   });
 });

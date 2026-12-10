@@ -1,7 +1,7 @@
 import {
   DEFAULT_WEBHOOK_SERVICE,
-  isRuleServiceKey,
-  type RuleServiceKey,
+  isWebhookServiceKey,
+  type WebhookServiceKey,
 } from '@/lib/webhookServices';
 
 /** Normalized rules list suffix used for sub-nav matching (after `/{service}` prefix). */
@@ -20,27 +20,27 @@ export const LEGACY_ACTIONS_DELIVERIES_PATH = '/actions/deliveries';
 
 const WEBHOOKS_TAIL_RESERVED = new Set(['new', 'deliveries', 'email']);
 
-function serviceWebhooksRoot(service: RuleServiceKey): string {
+function serviceWebhooksRoot(service: WebhookServiceKey): string {
   return `/${service}/webhooks`;
 }
 
-export function webhookRulesListPath(service: RuleServiceKey = DEFAULT_WEBHOOK_SERVICE): string {
+export function webhookRulesListPath(service: WebhookServiceKey = DEFAULT_WEBHOOK_SERVICE): string {
   return serviceWebhooksRoot(service);
 }
 
-export function webhookRulesNewPath(service: RuleServiceKey = DEFAULT_WEBHOOK_SERVICE): string {
+export function webhookRulesNewPath(service: WebhookServiceKey = DEFAULT_WEBHOOK_SERVICE): string {
   return `${serviceWebhooksRoot(service)}/new`;
 }
 
-export function webhookRuleEditPath(service: RuleServiceKey, ruleId: string | number): string {
+export function webhookRuleEditPath(service: WebhookServiceKey, ruleId: string | number): string {
   return `${serviceWebhooksRoot(service)}/${encodeURIComponent(String(ruleId))}`;
 }
 
-export function emailRuleNewPath(service: RuleServiceKey): string {
+export function emailRuleNewPath(service: WebhookServiceKey): string {
   return `${serviceWebhooksRoot(service)}/email/new`;
 }
 
-export function emailRuleEditPath(service: RuleServiceKey, ruleId: string | number): string {
+export function emailRuleEditPath(service: WebhookServiceKey, ruleId: string | number): string {
   return `${serviceWebhooksRoot(service)}/email/${encodeURIComponent(String(ruleId))}`;
 }
 
@@ -52,11 +52,13 @@ export function emailLibraryTemplatePath(libraryId: number): string {
   return `/email/templates/${libraryId}`;
 }
 
-export function webhookDeliveriesPath(service: RuleServiceKey = DEFAULT_WEBHOOK_SERVICE): string {
+export function webhookDeliveriesPath(
+  service: WebhookServiceKey = DEFAULT_WEBHOOK_SERVICE,
+): string {
   return `${serviceWebhooksRoot(service)}/deliveries`;
 }
 
-export function webhookDeliveryDetailPath(service: RuleServiceKey, deliveryId: string): string {
+export function webhookDeliveryDetailPath(service: WebhookServiceKey, deliveryId: string): string {
   return `${webhookDeliveriesPath(service)}/${encodeURIComponent(deliveryId)}`;
 }
 
@@ -64,9 +66,9 @@ export function webhookDeliveryDetailPath(service: RuleServiceKey, deliveryId: s
  * Infer webhook service from a hash-router pathname (no hash prefix).
  * Expects `/{service}/webhooks/...`.
  */
-export function resolveWebhookServiceFromPathname(pathname: string): RuleServiceKey {
+export function resolveWebhookServiceFromPathname(pathname: string): WebhookServiceKey {
   const segments = pathname.split('/').filter(Boolean);
-  if (segments.length >= 2 && segments[1] === 'webhooks' && isRuleServiceKey(segments[0])) {
+  if (segments.length >= 2 && segments[1] === 'webhooks' && isWebhookServiceKey(segments[0])) {
     return segments[0];
   }
   return DEFAULT_WEBHOOK_SERVICE;

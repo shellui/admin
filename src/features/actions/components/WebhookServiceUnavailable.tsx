@@ -1,23 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/text';
-import type { RuleServiceKey } from '@/lib/webhookServices';
+import type { WebhookServiceKey } from '@/lib/webhookServices';
 
 const CONFIG_HINT_KEYS: Record<
-  RuleServiceKey,
+  WebhookServiceKey,
   | 'webhooksServiceNotConfiguredIdentity'
   | 'webhooksServiceNotConfiguredHosting'
   | 'webhooksServiceNotConfiguredStorage'
   | 'webhooksServiceNotConfiguredEmail'
-  | 'webhooksServiceNotConfiguredSaas'
 > = {
   identity: 'webhooksServiceNotConfiguredIdentity',
   hosting: 'webhooksServiceNotConfiguredHosting',
   storage: 'webhooksServiceNotConfiguredStorage',
   email: 'webhooksServiceNotConfiguredEmail',
-  saas: 'webhooksServiceNotConfiguredSaas',
 };
 
-export function WebhookServiceUnavailable({ serviceKey }: { serviceKey: RuleServiceKey }) {
+export function WebhookServiceUnavailable({ serviceKey }: { serviceKey: WebhookServiceKey }) {
   const { t } = useTranslation();
   return (
     <div className="rounded-md border border-border/80 bg-muted/20 px-4 py-6">

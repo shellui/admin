@@ -8,7 +8,6 @@ import {
   webhookDeliveriesPath,
   webhookRulesListPath,
 } from '@/lib/webhookRoutePaths';
-import { isEmailOnlyService } from '@/lib/webhookServices';
 import { cn } from '@/lib/utils';
 
 export function ActionsSubNav({
@@ -33,7 +32,7 @@ export function ActionsSubNav({
       labelKey: 'actionsNavDeliveries' as const,
       active: isWebhooksDeliveriesSectionPath(pathname),
     },
-  ].filter((link) => !(isEmailOnlyService(serviceKey) && link.to === deliveriesPath));
+  ];
 
   return (
     <div className="flex flex-wrap items-end gap-3 border-b border-border">
