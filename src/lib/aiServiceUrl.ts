@@ -3,6 +3,7 @@ import { addParentSettingsListener } from '@/lib/parentSettingsListener';
 import { getTrustedShellSettings } from '@/lib/trustedShellSettings';
 import { readDevServiceUrlFromEnv } from '@/lib/devServiceUrl';
 import { normalizeServiceOrigin } from '@/lib/emailServiceUrl';
+import { requireAbsoluteServiceUrl } from '@/lib/serviceAuthFetch';
 
 /** ai-service connection from host `aiService` in shellui.config.json. */
 export interface SettingsAiService {
@@ -86,7 +87,7 @@ export class AiServiceNotConfiguredError extends Error {
 export function requireAiServiceBaseUrl(): string {
   const url = getAiServiceBaseUrl();
   if (!url) throw new AiServiceNotConfiguredError();
-  return url;
+  return requireAbsoluteServiceUrl(url);
 }
 
 export function hydrateAiServiceUrlFromSdk(): void {

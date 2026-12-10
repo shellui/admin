@@ -1,3 +1,4 @@
+import { requireAbsoluteServiceUrl } from '@/lib/serviceAuthFetch';
 import { bearerFetch } from './shellAccessToken';
 
 /** A catalog app as marketplace-service lists it. */
@@ -20,8 +21,9 @@ export type MarketplaceCompany = {
 export class MarketplaceApiError extends Error {}
 
 async function call<T>(url: string, token: string, init: RequestInit = {}): Promise<T> {
+  const absolute = requireAbsoluteServiceUrl(url);
   const res = await bearerFetch(
-    url,
+    absolute,
     {
       ...init,
       headers: {
@@ -64,7 +66,8 @@ export async function searchMarketplaceCatalog(
 ): Promise<MarketplaceCatalogApp[]> {
   const params = new URLSearchParams({ page_size: '20' });
   if (query.trim()) params.set('q', query.trim());
-  const res = await fetch(`${base}/api/apps?${params}`, {
+  const origin = requireAbsoluteServiceUrl(base);
+  const res = await fetch(`${origin}/api/apps?${params}`, {
     headers: { Accept: 'application/json' },
   });
   if (!res.ok) throw new MarketplaceApiError('request_failed');

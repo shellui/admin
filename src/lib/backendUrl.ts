@@ -1,5 +1,7 @@
 import type { Settings } from '@shellui/sdk';
+import { normalizeServiceOrigin } from '@/lib/emailServiceUrl';
 import { addParentSettingsListener } from '@/lib/parentSettingsListener';
+import { requireAbsoluteServiceUrl } from '@/lib/serviceAuthFetch';
 import { getTrustedShellSettings } from '@/lib/trustedShellSettings';
 import { readDevServiceUrlFromEnv } from '@/lib/devServiceUrl';
 
@@ -12,8 +14,7 @@ export type ServiceUrlEnv = {
 };
 
 function normalizeBaseUrl(raw: string | null | undefined): string | null {
-  if (typeof raw !== 'string' || !raw.trim()) return null;
-  return raw.trim().replace(/\/+$/, '');
+  return normalizeServiceOrigin(raw);
 }
 
 /**
@@ -94,5 +95,5 @@ export class AuthBackendNotConfiguredError extends Error {
 export function requireAuthBackendBaseUrl(): string {
   const url = getAuthBackendBaseUrl();
   if (!url) throw new AuthBackendNotConfiguredError();
-  return url;
+  return requireAbsoluteServiceUrl(url);
 }

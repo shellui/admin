@@ -18,7 +18,7 @@ function readHosting(settings: Settings | null | undefined): SettingsHosting | n
   const url =
     normalizeServiceOrigin(fromShell?.url) ??
     readDevServiceUrlFromEnv(import.meta.env.VITE_HOSTING_URL);
-  if (!url) return fromShell?.url ? fromShell : null;
+  if (!url) return null;
   return {
     url,
     showInAdmin: fromShell?.showInAdmin,
@@ -26,7 +26,7 @@ function readHosting(settings: Settings | null | undefined): SettingsHosting | n
 }
 
 export function isHostingAdminEnabled(hosting: SettingsHosting | null | undefined): boolean {
-  return Boolean(hosting?.url?.trim()) && hosting?.showInAdmin !== false;
+  return normalizeServiceOrigin(hosting?.url) !== null && hosting?.showInAdmin !== false;
 }
 
 /**

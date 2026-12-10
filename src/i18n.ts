@@ -125,6 +125,7 @@ const resources = {
       marketplaceDescription:
         'Choose whether members install apps, and which apps every member gets.',
       marketplaceUnavailable: 'Sign in to manage Shellui Marketplace for your company.',
+      marketplaceUrlNotConfigured: 'Marketplace URL not configured',
       marketplaceLoading: 'Loading Marketplace',
       marketplaceStats: 'Marketplace statistics',
       marketplaceStatCompanyApps: 'Company apps',
@@ -2355,6 +2356,7 @@ const resources = {
         'Choisissez si les membres installent des applications, et lesquelles chaque membre reçoit.',
       marketplaceUnavailable:
         'Connectez-vous pour gérer Shellui Marketplace pour votre entreprise.',
+      marketplaceUrlNotConfigured: 'URL Marketplace non configurée',
       marketplaceLoading: 'Chargement de Marketplace',
       marketplaceStats: 'Statistiques Marketplace',
       marketplaceStatCompanyApps: 'Applications d’entreprise',

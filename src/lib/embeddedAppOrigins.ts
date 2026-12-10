@@ -24,7 +24,8 @@ export function collectEmbeddedAppUrls(settings: Settings | null | undefined): s
   for (const item of settings.administration?.navigation ?? []) {
     if (item.requiresStaff && !isStaff) continue;
     if (item.openIn === 'external') continue;
-    urls.push(resolveAdminAppUrl(item.url, authBackendBaseUrl));
+    const resolved = resolveAdminAppUrl(item.url, authBackendBaseUrl);
+    if (resolved) urls.push(resolved);
   }
 
   return urls;

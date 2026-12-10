@@ -1,3 +1,4 @@
+import { requireAbsoluteServiceUrl } from '@/lib/serviceAuthFetch';
 import { bearerFetch } from './shellAccessToken';
 import { getCompanyIdFromJwt } from '@/lib/jwtCompany';
 
@@ -92,8 +93,9 @@ export async function fetchStorageMetricsSnapshot(
   if (!companyId) {
     throw new Error('Missing company_id in access token.');
   }
+  const base = requireAbsoluteServiceUrl(storageBaseUrl);
   const res = await bearerFetch(
-    `${storageBaseUrl.replace(/\/+$/, '')}/storage/v1/stats?days=1`,
+    `${base}/storage/v1/stats?days=1`,
     {
       headers: {
         Accept: 'application/json',

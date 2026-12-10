@@ -64,6 +64,11 @@ COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --chmod=755 docker/40-shellui-frame-ancestors.sh /docker-entrypoint.d/40-shellui-frame-ancestors.sh
 COPY --from=build /src/admin/dist /usr/share/nginx/html
 
+USER root
+RUN touch /usr/share/nginx/html/parent-origins.json \
+ && chown 101:101 /usr/share/nginx/html/parent-origins.json
+USER 101
+
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \

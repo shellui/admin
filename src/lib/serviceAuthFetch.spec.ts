@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEmailApiClient } from '@/lib/emailApi';
+import { hostingFetch } from '@/lib/hostingApi';
+import { fetchMarketplaceCompany } from '@/lib/marketplaceApi';
 import {
   requireAbsoluteServiceUrl,
   ServiceUrlNotConfiguredError,
@@ -41,6 +43,34 @@ describe('requireAbsoluteServiceUrl', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://identity.example/api/v1/users');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer secret-token');
+  });
+
+  it('does not call fetch for a service URL that is not absolute http(s)', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(fetchMarketplaceCompany('//evil.example', 'token')).rejects.toBeInstanceOf(
+      ServiceUrlNotConfiguredError,
+    );
+    await expect(fetchMarketplaceCompany('javascript:alert(1)', 'token')).rejects.toBeInstanceOf(
+      ServiceUrlNotConfiguredError,
+    );
+    await expect(hostingFetch('//evil.example', 'token', '/access')).rejects.toBeInstanceOf(
+      ServiceUrlNotConfiguredError,
+    );
+    await expect(hostingFetch('javascript:alert(1)', 'token', '/access')).rejects.toBeInstanceOf(
+      ServiceUrlNotConfiguredError,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('sends Authorization to an absolute marketplace URL', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await fetchMarketplaceCompany('https://marketplace.example', 'secret-token');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://marketplace.example/api/company');
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer secret-token');
   });
 

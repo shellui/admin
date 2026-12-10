@@ -19,9 +19,15 @@ const api = vi.hoisted(() => ({
   searchMarketplaceCatalog: vi.fn(),
 }));
 
+const marketplace = vi.hoisted(() => ({
+  url: 'https://api.marketplace.example' as string | null,
+  unusable: false,
+}));
+
 vi.mock('@/hooks/useShelluiAccessToken', () => ({ useShelluiAccessToken: () => 'token' }));
 vi.mock('@/hooks/useShelluiMarketplace', () => ({
-  useShelluiMarketplace: () => 'https://api.marketplace.example',
+  useShelluiMarketplace: () => marketplace.url,
+  useShelluiMarketplaceUrlUnusable: () => marketplace.unusable,
 }));
 vi.mock('@/lib/marketplaceApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/marketplaceApi')>()),
@@ -48,6 +54,19 @@ describe('MarketplacePage', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    marketplace.url = 'https://api.marketplace.example';
+    marketplace.unusable = false;
+  });
+
+  it('does not ask to sign in when the marketplace URL is not absolute', () => {
+    marketplace.url = null;
+    marketplace.unusable = true;
+    renderPage();
+    expect(screen.getByText('Marketplace URL not configured')).toBeTruthy();
+    expect(
+      screen.queryByText('Sign in to manage Shellui Marketplace for your company.'),
+    ).toBeNull();
+    expect(api.fetchMarketplaceCompany).not.toHaveBeenCalled();
   });
 
   it('shows stats and the member installs switch off by default', async () => {

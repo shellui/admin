@@ -16,6 +16,7 @@ import { isAiAdminEnabled, isAiAdminSectionVisible } from '@/lib/aiServiceUrl';
 import { isEmailAdminEnabled } from '@/lib/emailServiceUrl';
 import { contentFrameAuthRulesFromEmbeds, setContentFrameAuthRules } from '@/lib/contentFrameAuth';
 import { resolveAdminAppUrl } from '@/lib/resolveAdminAppUrl';
+import { isShellOriginAppUrl } from '@/lib/shellOriginApp';
 import {
   type AdminContentNavItem,
   buildAdminHashContentUrl,
@@ -40,8 +41,9 @@ type AdministrationNavItem = SettingsAdministrationNavigationItem & {
   safeForAuthToken?: boolean;
 };
 
-function administrationAllowsAuthToken(item: AdministrationNavItem): boolean {
-  return item.safeForAuthToken === true;
+/** Opt-in from the host, or a page served by the shell origin itself. */
+function administrationAllowsAuthToken(item: AdministrationNavItem, embedUrl: string): boolean {
+  return item.safeForAuthToken === true || isShellOriginAppUrl(embedUrl);
 }
 
 export type AdminContentFrame =
@@ -154,6 +156,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
       if (item.openIn === 'external') continue;
       const path = `app/${item.path.replace(/^\/+/, '')}`;
       const embedUrl = resolveAdminAppUrl(item.url, authBackendBaseUrl);
+      if (!embedUrl) continue;
       // Custom admin apps are typically hash-router SPAs (e.g. playground on :4001).
       const hashRouter = embedUrl.includes('#');
       items.push({
@@ -162,7 +165,7 @@ export function useAdminContentNavigation(): AdminContentFrame {
         url: hashRouter ? embedUrl : `${embedUrl.replace(/\/+$/, '')}/#/`,
         embedUrl,
         useHashRouter: true,
-        safeForAuthToken: administrationAllowsAuthToken(item),
+        safeForAuthToken: administrationAllowsAuthToken(item, embedUrl),
       });
     }
 

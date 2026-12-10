@@ -42,7 +42,7 @@ Each release is published to Docker Hub as `shellui/admin`: a static build on un
 docker run -p 8080:8080 -e FRAME_ANCESTORS="https://dashboard.shellui.com" shellui/admin:latest
 ```
 
-`FRAME_ANCESTORS` lists the exact shell origins allowed to embed the app. A bare `*` is refused. The image holds no secrets and no region URLs, so one image works in every region.
+`FRAME_ANCESTORS` lists the exact shell origins allowed to embed the app. A bare `*` is refused. The image holds no secrets and no region URLs, so one image works in every region. Those http(s) origins are written to `/parent-origins.json`. An `http` origin is omitted unless `DEV=1`. Outside dev, the app also rejects an `http` parent. An IPv4-mapped IPv6 address is written as IPv4. The app starts only when the parent origin is on that list or is `https://dashboard.shellui.com`.
 
 ## Documentation
 
