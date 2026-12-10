@@ -21,15 +21,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
-## [Unreleased]
+## [0.12.0] - 2026-12-10
 
 ### 🚨 Changed
 
 - **Administration items:** An administration item whose URL has the exact origin of the shell that embeds the admin receives the access token, as if it set `safeForAuthToken`. The dashboard emails page served by the dashboard uses it. Other origins still need `safeForAuthToken`.
-
-### 🗑 Removed
-
-- **Dashboard emails:** The Dashboard section under Email and webhooks is removed. The dashboard serves its own emails page, framed through `administration.navigation`.
 
 ### 🔒 Security
 
