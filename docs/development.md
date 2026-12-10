@@ -189,6 +189,8 @@ The host app can inject extra sidebar links via top-level `administration` in co
 
 Set `safeForAuthToken: true` on an administration item to share the session access token with that iframe. The shell must copy that flag onto `settings.administration.navigation[]`. Without the flag, the iframe still receives theme and language, and `accessToken` is null.
 
+An item whose URL has the exact origin of the shell that embeds the admin (scheme, host and port) also receives the access token, with no flag. That page is part of the shell, such as the dashboard emails page at `/app/emails` of the dashboard.
+
 ## Company access
 
 On the **Company** page, company owners set the join mode: public, domain allow list, or invitation only. In the **Identity directory** (Users), the Company access switch turns access on or off for **this company only** (`CompanyMembership.is_enabled` via `PUT /api/v1/users/<id>`). Invite user and Pending invitations open as shell modals (`#/invite`, `#/invitations`). `is_staff` and `is_superuser` are changed in Django admin only.
