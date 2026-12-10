@@ -33,6 +33,7 @@ See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog
 
 ### 🔒 Security
 
+- **Playground parents:** The GitHub Pages build of admin.shellui.com allows `https://playground.shellui.com` and `https://playground-preview.shellui.com` to embed the admin, next to the built-in `https://dashboard.shellui.com`. Both playground hosts set `backend.adminUrl` to `https://admin.shellui.com`. The Build step of the Pages workflow sets `VITE_SHELL_PARENT_ORIGINS`.
 - **Frame ancestors:** Outside dev, the Docker entrypoint omits every `http` origin from `FRAME_ANCESTORS` and `/parent-origins.json`. Set `DEV=1` to keep `http` origins. The parent allowlist rejects every `http` origin outside dev. An IPv4-mapped IPv6 address (`::ffff:a.b.c.d`) is written and matched as IPv4. A mapped address that is not valid IPv4 is omitted.
 
 ### 🐛 Bug Fixes
