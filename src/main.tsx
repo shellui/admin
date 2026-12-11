@@ -5,13 +5,16 @@ import shellui from '@shellui/sdk';
 import { LangProvider, getLangFromSettings } from '@/contexts/LangContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { getAppearanceFromSettings, applyThemeToDocument } from '@/lib/theme';
-import { isEmbeddedInShell } from '@/lib/embed';
+import { isAdminContentFrame, isEmbeddedInShell } from '@/lib/embed';
 import { isAllowedParentOrigin, loadRuntimeParentOrigins } from '@/lib/parentOriginAllowlist';
 import { expectedParentOrigin } from '@/lib/parentOrigin';
 import { hydrateAiServiceUrlFromSdk } from '@/lib/aiServiceUrl';
 import { hydrateAuthBackendBaseUrlFromSdk } from '@/lib/backendUrl';
 import { snapshotTrustedShellSettings, getTrustedShellSettings } from '@/lib/trustedShellSettings';
-import { setupContentFrameMessagePropagation } from '@/lib/propagateToContentFrames';
+import {
+  installParentSettingsRelayGuard,
+  setupContentFrameMessagePropagation,
+} from '@/lib/propagateToContentFrames';
 import { setupEmbeddedAppMessageSecurity } from '@/lib/embeddedAppOrigins';
 import { StandaloneNotice } from '@/components/StandaloneNotice';
 import i18n, { i18nInit } from '@/i18n';
@@ -40,6 +43,12 @@ async function bootstrap() {
   if (!isAllowedParentOrigin(expectedParentOrigin())) {
     await showStandalone();
     return;
+  }
+
+  // Before the SDK listens. An addressed settings reply is otherwise posted to
+  // the named child with accessToken still set, and admin's listeners never run.
+  if (!isAdminContentFrame()) {
+    installParentSettingsRelayGuard();
   }
 
   await shellui.init();

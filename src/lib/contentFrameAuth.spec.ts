@@ -113,6 +113,16 @@ describe('settingsPayloadForDelivery', () => {
     });
     expect(payload.settings.accessToken).toBe('secret');
   });
+
+  it('nulls a top-level accessToken without changing the trusted payload', () => {
+    const direct = { accessToken: 'secret', user: { id: '1' } };
+    expect(settingsPayloadForDelivery(direct, true)).toBe(direct);
+    expect(settingsPayloadForDelivery(direct, false)).toEqual({
+      accessToken: null,
+      user: { id: '1' },
+    });
+    expect(direct.accessToken).toBe('secret');
+  });
 });
 
 describe('contentFrameAuthRulesFromEmbeds', () => {
