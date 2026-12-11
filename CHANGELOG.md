@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.12.2] - 2026-12-11
+
+### 🐛 Bug Fixes
+
+- **Admin content frame:** Admin loads again inside the dashboard and other allowed shells, instead of showing the "Open this app from Shellui" notice. In production, the parent origin allowlist rejected the admin chrome (`https://admin.shellui.com`) as the parent of the nested same-origin admin content frame. The nested content frame is now trusted when its parent is the admin chrome on the same origin, that parent is not the top window, and, where the browser exposes `ancestorOrigins`, the shell above the chrome is on the allowlist. The outer chrome still needs an allowlisted parent, and a same-origin page that frames itself directly is still refused (#185).
+
 ## [0.12.1] - 2026-12-11
 
 ### 🔒 Security
