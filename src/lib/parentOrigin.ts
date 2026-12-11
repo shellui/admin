@@ -2,8 +2,12 @@ import { resolveParentTargetOrigin } from '@shellui/sdk';
 
 /**
  * Parent origin for shell messages. Null when this frame cannot name it, which
- * callers must treat as "trust nothing". Browsers without `ancestorOrigins`
- * (Firefox) get the origin from the referrer; with no referrer it stays null.
+ * callers must treat as "trust nothing".
+ *
+ * A same-origin parent is read from `window.parent.location`. That read works
+ * when `ancestorOrigins` is missing (Firefox) and when Referrer-Policy strips
+ * `document.referrer`. A cross-origin parent uses `ancestorOrigins`, then the
+ * referrer. With neither, the origin stays null.
  */
 export function expectedParentOrigin(): string | null {
   const origin = resolveParentTargetOrigin();
