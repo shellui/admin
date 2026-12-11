@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.12.1] - 2026-12-11
+
+### 🔒 Security
+
+- **Settings replies:** Addressed parent `SHELLUI_SETTINGS` replies no longer send `accessToken` to unflagged cross-origin custom administration frames. `@shellui/sdk` posts those replies to the nested frame and skips the admin listener. The admin forwards them with `accessToken` set to `null`. Frames with `safeForAuthToken`, same-origin admin frames, and shell-origin items still receive the token.
+
 ## [0.12.0] - 2026-12-10
 
 ### 🚨 Changed
