@@ -76,6 +76,18 @@ describe('parent origin with ancestorOrigins (Chromium)', () => {
   });
 });
 
+describe('same-origin parent', () => {
+  it('reads parent.location when ancestorOrigins and the referrer are missing', () => {
+    const parent = { location: { origin: SELF } };
+    const win = { parent, location: { origin: SELF } };
+    vi.stubGlobal('window', win);
+    vi.stubGlobal('document', { referrer: '', location: {} });
+    expect(win.parent).not.toBe(win);
+    expect(expectedParentOrigin()).toBe(SELF);
+    expect(isParentShellSettingsMessage(event(parent, SELF))).toBe(true);
+  });
+});
+
 describe('isParentShellSettingsMessage', () => {
   it('rejects a missing event', () => {
     embeddedFrame({ ancestorOrigins: [PARENT], referrer: '' });

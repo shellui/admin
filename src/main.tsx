@@ -6,8 +6,8 @@ import { LangProvider, getLangFromSettings } from '@/contexts/LangContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { getAppearanceFromSettings, applyThemeToDocument } from '@/lib/theme';
 import { isAdminContentFrame, isEmbeddedInShell } from '@/lib/embed';
-import { isAllowedParentOrigin, loadRuntimeParentOrigins } from '@/lib/parentOriginAllowlist';
-import { expectedParentOrigin } from '@/lib/parentOrigin';
+import { loadRuntimeParentOrigins } from '@/lib/parentOriginAllowlist';
+import { isTrustedParentFrame } from '@/lib/trustedParentFrame';
 import { hydrateAiServiceUrlFromSdk } from '@/lib/aiServiceUrl';
 import { hydrateAuthBackendBaseUrlFromSdk } from '@/lib/backendUrl';
 import { snapshotTrustedShellSettings, getTrustedShellSettings } from '@/lib/trustedShellSettings';
@@ -40,7 +40,8 @@ async function bootstrap() {
   }
 
   await loadRuntimeParentOrigins();
-  if (!isAllowedParentOrigin(expectedParentOrigin())) {
+  // Chrome: allowlisted shell. Content frame: same-origin chrome under that shell.
+  if (!isTrustedParentFrame()) {
     await showStandalone();
     return;
   }

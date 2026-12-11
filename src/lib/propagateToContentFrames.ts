@@ -6,8 +6,8 @@ import {
   settingsPayloadForDelivery,
 } from '@/lib/contentFrameAuth';
 import { isAdminContentFrame } from '@/lib/embed';
-import { isAllowedParentOrigin } from '@/lib/parentOriginAllowlist';
 import { isParentShellSettingsMessage } from '@/lib/parentOrigin';
+import { isTrustedParentFrame } from '@/lib/trustedParentFrame';
 import { getTrustedShellSettings } from '@/lib/trustedShellSettings';
 
 const RELAY_GUARD = Symbol.for('shellui.admin.parentSettingsRelay');
@@ -119,7 +119,7 @@ function onParentSettingsMessage(event: MessageEvent): void {
   } catch {
     event.stopImmediatePropagation();
   }
-  if (!isAllowedParentOrigin(event.origin)) return;
+  if (!isTrustedParentFrame()) return;
 
   reroutedReplies.add(event);
   forwardSettingsToContentFrames(snapshot);
