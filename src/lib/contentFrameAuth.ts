@@ -165,14 +165,22 @@ export function settingsPayloadForDelivery(
   includeAccessToken: boolean,
 ): ShellUIMessage['payload'] {
   if (includeAccessToken) return payload;
-  if (!payload || typeof payload !== 'object' || !('settings' in payload)) return payload;
-  const settings = payload.settings;
-  if (!settings || typeof settings !== 'object') return payload;
+  if (!payload || typeof payload !== 'object') return payload;
+  const record = payload as Record<string, unknown>;
+  const settings = record.settings;
+  const hasSettings = !!settings && typeof settings === 'object';
+  const hasTopLevelToken = 'accessToken' in record && record.accessToken != null;
+  if (!hasSettings && !hasTopLevelToken) return payload;
   return {
-    ...payload,
-    settings: {
-      ...(settings as Record<string, unknown>),
-      accessToken: null,
-    },
+    ...record,
+    ...(hasTopLevelToken ? { accessToken: null } : {}),
+    ...(hasSettings
+      ? {
+          settings: {
+            ...(settings as Record<string, unknown>),
+            accessToken: null,
+          },
+        }
+      : {}),
   };
 }
