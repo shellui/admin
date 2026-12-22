@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [0.13.0] - 2026-12-22
+
+### ✨ Feature
+
+- **App storage statistics:** Storage statistics shows an App storage table from `by_app` (app name/slug, company bytes, user or all-user bytes, total bytes, and object count), with an empty state when no app storage is present. Company owners and staff can clear an app after confirmation (`POST /storage/v1/apps/{app_id}/clear` with `scope: all`). Staff rows display the company ID, and Clear is enabled only when `row.company_id` is absent or matches the caller's JWT `company_id` (#191).
+- **App uninstall cleanup:** Removing a Marketplace company app asks for confirmation and notes that stored app data is deleted immediately. After uninstall succeeds, admin calls `DELETE /storage/v1/apps/{app_id}/bucket`. A 404 is treated as already clean, while any other failure keeps the uninstall and shows a page-level warning (#191).
+- **Application settings panel:** `ApplicationSettingsPanel` shows per-app usage from `GET /storage/v1/apps/{app_id}/usage` when the app declares `app-storage` or has non-zero usage. Members can clear `me`; company owners and staff can clear `me`, `company`, or `all` (#191).
+
 ## [0.12.2] - 2026-12-11
 
 ### 🐛 Bug Fixes
