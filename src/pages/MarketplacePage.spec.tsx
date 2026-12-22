@@ -24,6 +24,13 @@ const marketplace = vi.hoisted(() => ({
   unusable: false,
 }));
 
+const storage = vi.hoisted(() => ({
+  url: 'https://storage.example.com' as string | null,
+  deleteAppStorageBucket: vi.fn(),
+}));
+
+const confirm = vi.hoisted(() => ({ confirmAction: vi.fn(async () => true) }));
+
 vi.mock('@/hooks/useShelluiAccessToken', () => ({ useShelluiAccessToken: () => 'token' }));
 vi.mock('@/hooks/useShelluiMarketplace', () => ({
   useShelluiMarketplace: () => marketplace.url,
@@ -32,6 +39,24 @@ vi.mock('@/hooks/useShelluiMarketplace', () => ({
 vi.mock('@/lib/marketplaceApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/marketplaceApi')>()),
   ...api,
+}));
+vi.mock('@/lib/storageStatsApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/storageStatsApi')>()),
+  useStorageBaseUrl: () => storage.url,
+}));
+vi.mock('@/lib/appStorageApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/appStorageApi')>()),
+  deleteAppStorageBucket: storage.deleteAppStorageBucket,
+  fetchAppStorageUsage: vi.fn(async () => ({
+    user_bytes: 0,
+    company_bytes: 0,
+    total_bytes: 0,
+    limit_bytes: 0,
+  })),
+}));
+vi.mock('@/lib/confirmAction', () => ({ confirmAction: confirm.confirmAction }));
+vi.mock('@/components/ApplicationSettingsPanel', () => ({
+  ApplicationSettingsPanel: () => null,
 }));
 
 function renderPage() {
@@ -45,6 +70,8 @@ function renderPage() {
 describe('MarketplacePage', () => {
   beforeEach(() => {
     api.fetchMarketplaceCompany.mockResolvedValue(company);
+    storage.deleteAppStorageBucket.mockResolvedValue({ deleted: 0, missing: true });
+    confirm.confirmAction.mockResolvedValue(true);
     api.searchMarketplaceCatalog.mockResolvedValue([
       { slug: 'crm', name: 'CRM', tagline: 'Deals', icon: '', installCount: 3 },
       { slug: 'notes', name: 'Notes', tagline: 'Write', icon: '', installCount: 4 },
@@ -56,6 +83,7 @@ describe('MarketplacePage', () => {
     vi.clearAllMocks();
     marketplace.url = 'https://api.marketplace.example';
     marketplace.unusable = false;
+    storage.url = 'https://storage.example.com';
   });
 
   it('does not ask to sign in when the marketplace URL is not absolute', () => {
@@ -108,6 +136,43 @@ describe('MarketplacePage', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
     expect(await screen.findByText('Only company admins can change this.')).toBeTruthy();
+  });
+
+  it('tells the admin that uninstall removes stored app data immediately', async () => {
+    api.setCompanyApp.mockResolvedValue({ ...company, companyApps: [] });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(confirm.confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description:
+          'Members lose CRM. Uninstalling also removes the data this app stored, immediately.',
+      }),
+    );
+  });
+
+  it('deletes the app bucket after uninstall, including when the bucket is already gone', async () => {
+    api.setCompanyApp.mockResolvedValue({ ...company, companyApps: [] });
+    storage.deleteAppStorageBucket.mockResolvedValue({ deleted: 0, missing: true });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(await screen.findByText('Removed for every member.')).toBeTruthy();
+    expect(storage.deleteAppStorageBucket).toHaveBeenCalledWith(
+      'https://storage.example.com',
+      'token',
+      'crm',
+    );
+  });
+
+  it('warns when bucket cleanup fails for a reason other than a missing bucket', async () => {
+    api.setCompanyApp.mockResolvedValue({ ...company, companyApps: [] });
+    storage.deleteAppStorageBucket.mockRejectedValue(new Error('storage down'));
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(
+      await screen.findByText(
+        'The app was removed, but stored data could not be deleted. Try Clear app data, or remove the bucket from storage.',
+      ),
+    ).toBeTruthy();
   });
 
   it('shows the load error key as text', async () => {

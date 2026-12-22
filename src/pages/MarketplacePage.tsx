@@ -9,11 +9,14 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { ApplicationSettingsPanel } from '@/components/ApplicationSettingsPanel';
 import { useShelluiAccessToken } from '@/hooks/useShelluiAccessToken';
 import {
   useShelluiMarketplace,
   useShelluiMarketplaceUrlUnusable,
 } from '@/hooks/useShelluiMarketplace';
+import { deleteAppStorageBucket } from '@/lib/appStorageApi';
+import { confirmAction } from '@/lib/confirmAction';
 import {
   fetchMarketplaceCompany,
   MarketplaceApiError,
@@ -23,6 +26,7 @@ import {
   type MarketplaceCatalogApp,
   type MarketplaceCompany,
 } from '@/lib/marketplaceApi';
+import { useStorageBaseUrl } from '@/lib/storageStatsApi';
 import { cn } from '@/lib/utils';
 
 type Result = { ok: boolean; text: string };
@@ -69,11 +73,13 @@ export function MarketplacePage() {
   const { t } = useTranslation();
   const accessToken = useShelluiAccessToken();
   const apiUrl = useShelluiMarketplace();
+  const storageBaseUrl = useStorageBaseUrl();
   const marketplaceUrlUnusable = useShelluiMarketplaceUrlUnusable();
   const [company, setCompany] = useState<MarketplaceCompany | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, Result>>({});
+  const [storageCleanupWarning, setStorageCleanupWarning] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [catalog, setCatalog] = useState<MarketplaceCatalogApp[]>([]);
 
@@ -114,11 +120,22 @@ export function MarketplacePage() {
     };
   }, [apiUrl, query]);
 
-  const run = async (id: string, done: string, action: () => Promise<MarketplaceCompany>) => {
+  const run = async (
+    id: string,
+    done: string,
+    action: () => Promise<MarketplaceCompany>,
+    after?: () => Promise<string | null>,
+  ) => {
     setBusy(id);
     try {
       setCompany(await action());
-      setResults((prev) => ({ ...prev, [id]: { ok: true, text: done } }));
+      const warning = after ? await after() : null;
+      if (warning) setStorageCleanupWarning(warning);
+      else setStorageCleanupWarning(null);
+      setResults((prev) => ({
+        ...prev,
+        [id]: warning ? { ok: false, text: warning } : { ok: true, text: done },
+      }));
     } catch (e) {
       setResults((prev) => ({ ...prev, [id]: { ok: false, text: errorText(e) } }));
     } finally {
@@ -171,16 +188,42 @@ export function MarketplacePage() {
   }
 
   const companySlugs = new Set(company.companyApps.map((app) => app.slug));
-  const toggle = (app: MarketplaceCatalogApp, installed: boolean) =>
-    void run(
+  const toggle = async (app: MarketplaceCatalogApp, installed: boolean) => {
+    if (!installed) {
+      const confirmed = await confirmAction({
+        title: t('marketplaceUninstallConfirmTitle', { name: app.name }),
+        description: t('marketplaceUninstallConfirmDescription', { name: app.name }),
+        okLabel: t('marketplaceRemove'),
+        cancelLabel: t('marketplaceUninstallCancel'),
+        danger: true,
+      });
+      if (!confirmed) return;
+    }
+    await run(
       `app:${app.slug}`,
       installed ? t('marketplaceAppAdded') : t('marketplaceAppRemoved'),
       () => setCompanyApp(apiUrl, accessToken, app.slug, installed),
+      !installed && storageBaseUrl && accessToken
+        ? async () => {
+            try {
+              await deleteAppStorageBucket(storageBaseUrl, accessToken, app.slug);
+              return null;
+            } catch {
+              return t('marketplaceUninstallStorageWarning');
+            }
+          }
+        : undefined,
     );
+  };
 
   return (
     <div className="w-full space-y-8">
       {header}
+      {storageCleanupWarning ? (
+        <Alert variant="warning">
+          <AlertDescription>{storageCleanupWarning}</AlertDescription>
+        </Alert>
+      ) : null}
       <KpiRow label={t('marketplaceStats')}>
         <KpiCard
           icon={Building2}
@@ -251,7 +294,7 @@ export function MarketplacePage() {
                       size="sm"
                       variant="outline"
                       disabled={busy !== null}
-                      onClick={() => toggle(app, false)}
+                      onClick={() => void toggle(app, false)}
                     >
                       {t('marketplaceRemove')}
                     </Button>
@@ -286,7 +329,7 @@ export function MarketplacePage() {
                         size="sm"
                         variant="outline"
                         disabled={busy !== null}
-                        onClick={() => toggle(app, true)}
+                        onClick={() => void toggle(app, true)}
                       >
                         {t('marketplaceAdd')}
                       </Button>
@@ -297,6 +340,15 @@ export function MarketplacePage() {
           </ul>
         </div>
       </SettingsSection>
+
+      {company.companyApps.map((app) => (
+        <ApplicationSettingsPanel
+          key={app.slug}
+          appId={app.slug}
+          appName={app.name}
+          capabilities={app.capabilities}
+        />
+      ))}
 
       {company.topApps.length ? (
         <SettingsSection

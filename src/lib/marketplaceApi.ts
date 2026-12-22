@@ -8,6 +8,7 @@ export type MarketplaceCatalogApp = {
   tagline: string;
   icon: string;
   installCount: number;
+  capabilities?: string[];
 };
 
 export type MarketplaceCompany = {
