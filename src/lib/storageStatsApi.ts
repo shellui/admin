@@ -2,6 +2,7 @@ import { normalizeServiceOrigin } from '@/lib/emailServiceUrl';
 import { requireAbsoluteServiceUrl } from '@/lib/serviceAuthFetch';
 import { bearerFetch } from './shellAccessToken';
 import { useShelluiStorage } from '@/hooks/useShelluiStorage';
+import { parseAppStorageByApp, type AppStorageByAppRow } from '@/lib/appStorageApi';
 
 /** storage-service base URL from host `storage.url` (via SDK). */
 export function useStorageBaseUrl(): string | null {
@@ -30,7 +31,11 @@ export async function fetchStorageStats(
     }
     throw new Error(message);
   }
-  return (await response.json()) as StorageStatsSnapshot;
+  const body = (await response.json()) as StorageStatsSnapshot & { by_app?: unknown };
+  return {
+    ...body,
+    by_app: parseAppStorageByApp(body.by_app),
+  };
 }
 
 export type StorageStatsSnapshot = {
@@ -50,6 +55,7 @@ export type StorageStatsSnapshot = {
   bytes_7d_display: string;
   by_family: { family: string; object_count: number; total_bytes_display: string }[];
   by_bucket: { label: string; object_count: number; total_bytes_display: string }[];
+  by_app: AppStorageByAppRow[];
   by_mime: { mime_type: string; object_count: number; total_bytes_display: string }[];
   quotas: {
     company_id: number;

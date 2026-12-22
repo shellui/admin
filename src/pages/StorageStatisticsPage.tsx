@@ -7,10 +7,13 @@ import { KpiCard, KpiRow, KpiSkeletonRow } from '@/components/admin/Kpi';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { BarSeriesCard, StatTableCard } from '@/components/admin/StatsParts';
-import { getIsStaffFromJwt } from '@/lib/jwtCompany';
+import { getIsCompanyOwnerFromJwt, getIsStaffFromJwt } from '@/lib/jwtCompany';
 import { cn } from '@/lib/utils';
 import { DashboardScheduledJobsSection } from '@/components/DashboardScheduledJobsSection';
 import { useShelluiAccessToken } from '@/hooks/useShelluiAccessToken';
+import { clearAppStorage, type AppStorageByAppRow } from '@/lib/appStorageApi';
+import { confirmAction } from '@/lib/confirmAction';
+import { formatBytes } from '@/lib/storageMetricsApi';
 import {
   fetchStorageStats,
   useStorageBaseUrl,
@@ -28,6 +31,9 @@ export function StorageStatisticsPage() {
   const [snapshot, setSnapshot] = useState<StorageStatsSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [clearingAppId, setClearingAppId] = useState<string | null>(null);
+  const [clearError, setClearError] = useState<string | null>(null);
+  const [clearResult, setClearResult] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!accessToken || !storageBaseUrl) {
@@ -53,7 +59,36 @@ export function StorageStatisticsPage() {
   }, [load]);
 
   const isStaff = Boolean(accessToken && getIsStaffFromJwt(accessToken));
+  const canClearApps = Boolean(
+    accessToken && (getIsCompanyOwnerFromJwt(accessToken) || getIsStaffFromJwt(accessToken)),
+  );
   const empty = t('storageStatsEmpty');
+  const byApp = snapshot?.by_app ?? [];
+
+  const clearApp = async (row: AppStorageByAppRow) => {
+    if (!accessToken || !storageBaseUrl || !canClearApps || clearingAppId) return;
+    const name = row.app_name || row.app_id;
+    const confirmed = await confirmAction({
+      title: t('storageStatsAppClearConfirmTitle', { name }),
+      description: t('storageStatsAppClearConfirmDescription', { name }),
+      okLabel: t('storageStatsAppClear'),
+      cancelLabel: t('storageStatsAppClearCancel'),
+      danger: true,
+    });
+    if (!confirmed) return;
+    setClearingAppId(row.app_id);
+    setClearError(null);
+    setClearResult(null);
+    try {
+      await clearAppStorage(storageBaseUrl, accessToken, row.app_id, 'all');
+      setClearResult(t('storageStatsAppCleared', { name }));
+      await load();
+    } catch (e) {
+      setClearError(e instanceof Error ? e.message : t('storageStatsAppClearError'));
+    } finally {
+      setClearingAppId(null);
+    }
+  };
 
   if (!storageBaseUrl) {
     return (
@@ -185,6 +220,64 @@ export function StorageStatisticsPage() {
               }))}
             />
           </div>
+
+          <StatTableCard
+            title={t('storageStatsAppsTitle')}
+            description={t('storageStatsAppsDescription')}
+            empty={t('storageStatsAppsEmpty')}
+            columns={[
+              { label: t('storageStatsColApp') },
+              { label: t('storageStatsColCompanyBytes'), className: 'text-right font-mono' },
+              { label: t('storageStatsColUserBytes'), className: 'text-right font-mono' },
+              { label: t('storageStatsColTotalBytes'), className: 'text-right font-mono' },
+              {
+                label: t('storageStatsColFiles'),
+                className: 'text-right font-mono tabular-nums',
+              },
+              ...(canClearApps
+                ? [{ label: t('storageStatsColActions'), className: 'text-right' }]
+                : []),
+            ]}
+            rows={byApp.map((row) => ({
+              key: `${row.company_id ?? ''}:${row.app_id}`,
+              cells: [
+                <span
+                  key="app"
+                  className="inline-flex min-w-0 flex-col"
+                >
+                  <span className="font-medium">{row.app_name || row.app_id}</span>
+                  {row.app_name ? (
+                    <span className="font-mono text-xs text-muted-foreground">{row.app_id}</span>
+                  ) : null}
+                </span>,
+                formatBytes(row.company_bytes),
+                formatBytes(row.user_bytes),
+                formatBytes(row.total_bytes),
+                formatInt(row.object_count),
+                ...(canClearApps
+                  ? [
+                      <Button
+                        key="clear"
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={clearingAppId !== null}
+                        onClick={() => void clearApp(row)}
+                      >
+                        {t('storageStatsAppClear')}
+                      </Button>,
+                    ]
+                  : []),
+              ],
+            }))}
+            footer={
+              clearError || clearResult ? (
+                <span className={clearError ? 'text-destructive' : undefined}>
+                  {clearError || clearResult}
+                </span>
+              ) : undefined
+            }
+          />
 
           <div className="grid gap-4 lg:grid-cols-2">
             <StatTableCard
