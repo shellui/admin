@@ -133,4 +133,56 @@ describe('StorageStatisticsPage app storage', () => {
     expect(await screen.findByText('Notes')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
   });
+
+  it('lets staff clear only their own company row and shows all-user bytes', async () => {
+    session.token = token({ is_company_owner: false, is_staff: true });
+    statsApi.fetchStorageStats.mockResolvedValue({
+      ...snapshot,
+      by_app: [
+        {
+          app_id: 'notes',
+          app_name: 'Notes',
+          company_id: 7,
+          company_bytes: 2048,
+          user_bytes: 1024,
+          all_users_bytes: 4096,
+          total_bytes: 6144,
+          object_count: 4,
+        },
+        {
+          app_id: 'crm',
+          app_name: 'CRM',
+          company_id: 99,
+          company_bytes: 512,
+          user_bytes: 0,
+          all_users_bytes: 1024,
+          total_bytes: 1536,
+          object_count: 2,
+        },
+      ],
+    });
+    renderPage();
+    expect(await screen.findByText('CRM')).toBeTruthy();
+    expect(screen.getByText('7')).toBeTruthy();
+    expect(screen.getByText('99')).toBeTruthy();
+    expect(screen.getByText('Users')).toBeTruthy();
+    expect(screen.getByText('6.0 KiB')).toBeTruthy();
+    expect(screen.getByText('1.5 KiB')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Clear' })).toHaveLength(1);
+    expect(screen.getByText('Other company')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(await screen.findByText('Cleared stored data for Notes.')).toBeTruthy();
+    expect(appApi.clearAppStorage).toHaveBeenCalledWith(
+      'https://storage.example.com',
+      session.token,
+      'notes',
+      'all',
+    );
+    expect(appApi.clearAppStorage).not.toHaveBeenCalledWith(
+      'https://storage.example.com',
+      session.token,
+      'crm',
+      'all',
+    );
+  });
 });

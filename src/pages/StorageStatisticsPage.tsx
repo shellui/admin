@@ -7,7 +7,7 @@ import { KpiCard, KpiRow, KpiSkeletonRow } from '@/components/admin/Kpi';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { BarSeriesCard, StatTableCard } from '@/components/admin/StatsParts';
-import { getIsCompanyOwnerFromJwt, getIsStaffFromJwt } from '@/lib/jwtCompany';
+import { getCompanyIdFromJwt, getIsCompanyOwnerFromJwt, getIsStaffFromJwt } from '@/lib/jwtCompany';
 import { cn } from '@/lib/utils';
 import { DashboardScheduledJobsSection } from '@/components/DashboardScheduledJobsSection';
 import { useShelluiAccessToken } from '@/hooks/useShelluiAccessToken';
@@ -22,6 +22,20 @@ import {
 
 function formatInt(n: number): string {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(Math.round(n));
+}
+
+/** Clear always targets the caller's company, so a staff row from another company is not actionable. */
+export function canClearAppStorageRow(
+  row: AppStorageByAppRow,
+  callerCompanyId: number | null,
+): boolean {
+  if (row.company_id == null) return true;
+  if (callerCompanyId == null) return false;
+  return String(row.company_id) === String(callerCompanyId);
+}
+
+function appUserBytes(row: AppStorageByAppRow): number {
+  return row.all_users_bytes ?? row.user_bytes;
 }
 
 export function StorageStatisticsPage() {
@@ -59,14 +73,18 @@ export function StorageStatisticsPage() {
   }, [load]);
 
   const isStaff = Boolean(accessToken && getIsStaffFromJwt(accessToken));
+  const callerCompanyId = accessToken ? getCompanyIdFromJwt(accessToken) : null;
   const canClearApps = Boolean(
     accessToken && (getIsCompanyOwnerFromJwt(accessToken) || getIsStaffFromJwt(accessToken)),
   );
   const empty = t('storageStatsEmpty');
   const byApp = snapshot?.by_app ?? [];
+  const showAppCompany = byApp.some((row) => row.company_id != null);
+  const showAllUsersBytes = byApp.some((row) => row.all_users_bytes != null);
 
   const clearApp = async (row: AppStorageByAppRow) => {
     if (!accessToken || !storageBaseUrl || !canClearApps || clearingAppId) return;
+    if (!canClearAppStorageRow(row, callerCompanyId)) return;
     const name = row.app_name || row.app_id;
     const confirmed = await confirmAction({
       title: t('storageStatsAppClearConfirmTitle', { name }),
@@ -227,8 +245,16 @@ export function StorageStatisticsPage() {
             empty={t('storageStatsAppsEmpty')}
             columns={[
               { label: t('storageStatsColApp') },
+              ...(showAppCompany
+                ? [{ label: t('storageStatsColCompany'), className: 'font-mono' }]
+                : []),
               { label: t('storageStatsColCompanyBytes'), className: 'text-right font-mono' },
-              { label: t('storageStatsColUserBytes'), className: 'text-right font-mono' },
+              {
+                label: showAllUsersBytes
+                  ? t('storageStatsColAllUsersBytes')
+                  : t('storageStatsColUserBytes'),
+                className: 'text-right font-mono',
+              },
               { label: t('storageStatsColTotalBytes'), className: 'text-right font-mono' },
               {
                 label: t('storageStatsColFiles'),
@@ -238,38 +264,53 @@ export function StorageStatisticsPage() {
                 ? [{ label: t('storageStatsColActions'), className: 'text-right' }]
                 : []),
             ]}
-            rows={byApp.map((row) => ({
-              key: `${row.company_id ?? ''}:${row.app_id}`,
-              cells: [
-                <span
-                  key="app"
-                  className="inline-flex min-w-0 flex-col"
-                >
-                  <span className="font-medium">{row.app_name || row.app_id}</span>
-                  {row.app_name ? (
-                    <span className="font-mono text-xs text-muted-foreground">{row.app_id}</span>
-                  ) : null}
-                </span>,
-                formatBytes(row.company_bytes),
-                formatBytes(row.user_bytes),
-                formatBytes(row.total_bytes),
-                formatInt(row.object_count),
-                ...(canClearApps
-                  ? [
-                      <Button
-                        key="clear"
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={clearingAppId !== null}
-                        onClick={() => void clearApp(row)}
-                      >
-                        {t('storageStatsAppClear')}
-                      </Button>,
-                    ]
-                  : []),
-              ],
-            }))}
+            rows={byApp.map((row) => {
+              const canClearRow = canClearApps && canClearAppStorageRow(row, callerCompanyId);
+              return {
+                key: `${row.company_id ?? ''}:${row.app_id}`,
+                cells: [
+                  <span
+                    key="app"
+                    className="inline-flex min-w-0 flex-col"
+                  >
+                    <span className="font-medium">{row.app_name || row.app_id}</span>
+                    {row.app_name ? (
+                      <span className="font-mono text-xs text-muted-foreground">{row.app_id}</span>
+                    ) : null}
+                  </span>,
+                  ...(showAppCompany
+                    ? [row.company_id != null ? String(row.company_id) : '-']
+                    : []),
+                  formatBytes(row.company_bytes),
+                  formatBytes(appUserBytes(row)),
+                  formatBytes(row.total_bytes),
+                  formatInt(row.object_count),
+                  ...(canClearApps
+                    ? [
+                        canClearRow ? (
+                          <Button
+                            key="clear"
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={clearingAppId !== null}
+                            onClick={() => void clearApp(row)}
+                          >
+                            {t('storageStatsAppClear')}
+                          </Button>
+                        ) : (
+                          <span
+                            key="clear"
+                            className="text-xs text-muted-foreground"
+                          >
+                            {t('storageStatsAppClearOtherCompany')}
+                          </span>
+                        ),
+                      ]
+                    : []),
+                ],
+              };
+            })}
             footer={
               clearError || clearResult ? (
                 <span className={clearError ? 'text-destructive' : undefined}>

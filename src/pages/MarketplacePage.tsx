@@ -79,6 +79,7 @@ export function MarketplacePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, Result>>({});
+  const [storageCleanupWarning, setStorageCleanupWarning] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [catalog, setCatalog] = useState<MarketplaceCatalogApp[]>([]);
 
@@ -129,6 +130,8 @@ export function MarketplacePage() {
     try {
       setCompany(await action());
       const warning = after ? await after() : null;
+      if (warning) setStorageCleanupWarning(warning);
+      else setStorageCleanupWarning(null);
       setResults((prev) => ({
         ...prev,
         [id]: warning ? { ok: false, text: warning } : { ok: true, text: done },
@@ -216,6 +219,11 @@ export function MarketplacePage() {
   return (
     <div className="w-full space-y-8">
       {header}
+      {storageCleanupWarning ? (
+        <Alert variant="warning">
+          <AlertDescription>{storageCleanupWarning}</AlertDescription>
+        </Alert>
+      ) : null}
       <KpiRow label={t('marketplaceStats')}>
         <KpiCard
           icon={Building2}
