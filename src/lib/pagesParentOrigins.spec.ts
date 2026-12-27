@@ -28,6 +28,12 @@ describe('GitHub Pages parent origins', () => {
     expect(isAllowedParentOrigin('https://dashboard.shellui.com', prod)).toBe(true);
   });
 
+  it('lets the Seven23 shells embed the admin', () => {
+    expect(isAllowedParentOrigin('https://app.seven23.io', prod)).toBe(true);
+    expect(isAllowedParentOrigin('https://next.seven23.io', prod)).toBe(true);
+    expect(isAllowedParentOrigin('https://seven23.io', prod)).toBe(false);
+  });
+
   it('lists only exact https origins', () => {
     const origins = extra.split(/\s+/).filter(Boolean);
     expect(origins.length).toBeGreaterThan(0);
