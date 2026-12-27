@@ -21,6 +21,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 See for sample https://raw.githubusercontent.com/favoloso/conventional-changelog-emoji/master/CHANGELOG.md
 -->
 
+## [Unreleased]
+
+### 🐛 Bug Fixes
+
+- **Seven23 parents:** The GitHub Pages build of admin.shellui.com allows `https://app.seven23.io` and `https://next.seven23.io` to embed the admin. They showed the "Open this app from Shellui" notice.
+- **Blocked site notice:** A site that is not allowed to embed the admin now gets a notice that names it. It used to read that the admin was opened in a browser tab.
+
+### 🔒 Security
+
+- **domutils:** Overridden to 4.1.0 or later for GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr. It comes with the email editor.
+
 ## [0.13.0] - 2026-12-22
 
 ### ✨ Feature
