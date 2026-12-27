@@ -94,6 +94,13 @@ const resources = {
       uiPaginationMore: 'More pages',
       uiBreadcrumb: 'Breadcrumb',
       uiBreadcrumbMore: 'More',
+      blockedParentTitle: 'This site cannot open the Shellui admin',
+      blockedParentDescription:
+        '{{origin}} is not on the list of sites allowed to embed this admin.',
+      blockedParentUnknown:
+        'The admin could not identify the site that embeds it, so it did not start.',
+      blockedParentHelp:
+        'Ask the administrator of this admin to allow the site. On a self-hosted admin, add its exact origin to FRAME_ANCESTORS.',
       standaloneTitle: 'Open this app from Shellui',
       standaloneDescription:
         'The admin UI is loaded inside the main Shell application. You opened this URL directly in a browser tab.',
@@ -2373,6 +2380,13 @@ const resources = {
       uiPaginationMore: 'Plus de pages',
       uiBreadcrumb: 'Fil d’Ariane',
       uiBreadcrumbMore: 'Plus',
+      blockedParentTitle: 'Ce site ne peut pas ouvrir l’administration Shellui',
+      blockedParentDescription:
+        '{{origin}} ne figure pas dans la liste des sites autorisés à intégrer cette administration.',
+      blockedParentUnknown:
+        'L’administration n’a pas pu identifier le site qui l’intègre et n’a pas démarré.',
+      blockedParentHelp:
+        'Demandez à l’administrateur de cette administration d’autoriser le site. Sur une administration auto-hébergée, ajoutez son origine exacte à FRAME_ANCESTORS.',
       standaloneTitle: 'Ouvrir cette application depuis Shellui',
       standaloneDescription:
         'L’interface d’administration est chargée dans l’application Shell principale. Vous avez ouvert cette URL directement dans un onglet.',

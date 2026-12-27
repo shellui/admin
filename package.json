@@ -83,7 +83,8 @@
   "pnpm": {
     "overrides": {
       "source-map-js": ">=1.2.2",
-      "happy-dom": ">=21.0.4"
+      "happy-dom": ">=21.0.4",
+      "domutils": ">=4.1.0"
     }
   }
 }
