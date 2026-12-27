@@ -1,6 +1,6 @@
 {
   "name": "shellui-admin",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "Shellui admin panel — React app embedded in the main shell",
   "type": "module",
   "scripts": {
@@ -83,7 +83,8 @@
   "pnpm": {
     "overrides": {
       "source-map-js": ">=1.2.2",
-      "happy-dom": ">=21.0.4"
+      "happy-dom": ">=21.0.4",
+      "domutils": ">=4.1.0"
     }
   }
 }

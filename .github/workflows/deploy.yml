@@ -64,7 +64,7 @@ jobs:
         env:
           # Shell origins allowed to embed admin.shellui.com, besides the built-in
           # https://dashboard.shellui.com. GitHub Pages has no /parent-origins.json.
-          VITE_SHELL_PARENT_ORIGINS: https://playground.shellui.com https://playground-preview.shellui.com
+          VITE_SHELL_PARENT_ORIGINS: https://playground.shellui.com https://playground-preview.shellui.com https://app.seven23.io https://next.seven23.io
         run: pnpm build
 
       - name: Upload artifact

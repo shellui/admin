@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import shellui from '@shellui/sdk';
@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { getAppearanceFromSettings, applyThemeToDocument } from '@/lib/theme';
 import { isAdminContentFrame, isEmbeddedInShell } from '@/lib/embed';
 import { loadRuntimeParentOrigins } from '@/lib/parentOriginAllowlist';
+import { expectedParentOrigin } from '@/lib/parentOrigin';
 import { isTrustedParentFrame } from '@/lib/trustedParentFrame';
 import { hydrateAiServiceUrlFromSdk } from '@/lib/aiServiceUrl';
 import { hydrateAuthBackendBaseUrlFromSdk } from '@/lib/backendUrl';
@@ -16,18 +17,15 @@ import {
   setupContentFrameMessagePropagation,
 } from '@/lib/propagateToContentFrames';
 import { setupEmbeddedAppMessageSecurity } from '@/lib/embeddedAppOrigins';
+import { BlockedParentNotice } from '@/components/BlockedParentNotice';
 import { StandaloneNotice } from '@/components/StandaloneNotice';
 import i18n, { i18nInit } from '@/i18n';
 import { router } from '@/router';
 import '@/index.css';
 
-function showStandalone() {
+function showNotice(notice: ReactNode) {
   return i18n.changeLanguage(i18n.language || 'en').then(() => {
-    createRoot(document.getElementById('root')!).render(
-      <StrictMode>
-        <StandaloneNotice />
-      </StrictMode>,
-    );
+    createRoot(document.getElementById('root')!).render(<StrictMode>{notice}</StrictMode>);
   });
 }
 
@@ -35,14 +33,14 @@ async function bootstrap() {
   await i18nInit;
 
   if (!isEmbeddedInShell()) {
-    await showStandalone();
+    await showNotice(<StandaloneNotice />);
     return;
   }
 
   await loadRuntimeParentOrigins();
   // Chrome: allowlisted shell. Content frame: same-origin chrome under that shell.
   if (!isTrustedParentFrame()) {
-    await showStandalone();
+    await showNotice(<BlockedParentNotice origin={expectedParentOrigin()} />);
     return;
   }
 
